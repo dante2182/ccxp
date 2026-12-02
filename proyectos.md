@@ -1,8 +1,9 @@
 # proyectos.md — Runbook de traslado CCXP → ccip-website (nivel de subpasos)
 
-> **Documento de control.** Vive en el fork `F:\ccip\nuevProj\ccxp`.
-> Destino: `F:\ccip\nuevProj\ccip-website`. Ventana: 2 → 22 dic 2026 (14 días hábiles; 8 feriado).
-> **No se ha portado código aún.** Este archivo es la guía de ejecución.
+> **Documento de control.** ORIGEN: `C:\Users\dante\work\ccxp` (fork de referencia).
+> DESTINO: `C:\Users\dante\work\ccip-website`. Ventana: 2 → 22 dic 2026 (14 días hábiles; 8 feriado).
+> Estado: D1 cerrado en `port/dia-01`; D2 en curso en `port/dia-02`. Este archivo es la guía de
+> ejecución y se corrige cuando la realidad lo contradice.
 
 ---
 
@@ -12,12 +13,11 @@
 
 | Término | Explicación |
 | --- | --- |
-| `ORIGEN` | `F:\ccip\nuevProj\ccxp` (nuestro fork; aquí está todo lo que queremos llevar). |
-| `DESTINO` | `F:\ccip\nuevProj\ccip-website` (proyecto del otro equipo; aquí se aplica el port). |
-| `git switch -c rama dev` | Crea una rama nueva partiendo de `dev` y se cambia a ella. Nunca se trabaja directo en `dev`. |
+| `ORIGEN` | `C:\Users\dante\work\ccxp` (nuestro fork; aquí está todo lo que queremos llevar). |
+| `DESTINO` | `C:\Users\dante\work\ccip-website` (proyecto del otro equipo; aquí se aplica el port). |
+| `port/dia-NN` | Rama del día NN. Se crea encadenada de `port/dia-NN-1`, no de `dev`. |
 | `git mv` | Mueve/renombra un archivo **y lo registra en Git**. No equivale a `Move-Item` + `git add`. |
 | `--ff-only` | Actualiza la rama solo si puede hacerlo sin merge; evita merge commits accidentales. |
-| `--no-ff` | Fuerza un merge commit; se usa para integrar `drodriguez-dev` y dejar rastro explícito. |
 | `pnpm -r` | Ejecuta el script en todos los paquetes del workspace (`apps/*`, `packages/*`). |
 | `pnpm --filter @ccxp/api` | Ejecuta el script solo en ese paquete. |
 | Nitro | El servidor que usa Nuxt. Las rutas `.get.ts` / `.post.ts` definen el método HTTP. |
@@ -50,35 +50,41 @@ Símbolos: `✅` cumple la regla · `⚠` excepción documentada · `📦` copia
    ```
 3. Renames puros = 0 líneas. Binarios = 1 archivo / 0 líneas. Copias literales = `📦` (§0.5).
 4. Lockfiles: regenerar una vez por fase, nunca copiar del fork.
-5. **6 excepciones en total** (3 en S1, 1 en S2, 2 en S3). Cada PR con excepción lleva:
+5. **5 excepciones en total** (2 en S1, 1 en S2, 2 en S3). Cada PR con excepción lleva:
    ```text
    ⚠ EXCEPCIÓN: <motivo>. Archivos: <n>. Líneas adaptadas: <n>. Alternativa descartada: <por qué>.
    ```
-6. Un PR por día contra `dev`. **Merge sin squash** para conservar los commits pequeños.
+6. Un PR por día. Las ramas se apilan (`port/dia-NN` sobre `port/dia-NN-1`) y el PR se abre
+   contra `dev` solo cuando el día está cerrado; nunca se trabaja directo en `dev`.
+   **Merge sin squash** para conservar los commits pequeños.
 7. Después de abrir el PR, **no force-push**: los ajustes de review son commits nuevos.
-8. Antes de pedir review: `pnpm format:check`, `typecheck`, `lint`, `test`, `build`.
+8. Antes de pedir review: `typecheck`, `lint`, `test`, `build`. `pnpm format` y `pnpm format:check`
+   solo se ejecutan en lunes (§0.7).
 
 ### 0.4 Plantillas
 
 **Commit:**
 
 ```text
-port(<scope>): <verbo> <qué> (CCXP-NNN)
+CCIP-NNN (tipo): <verbo> <qué en inglés>
 
 Origen: <hash>:<ruta>
 [⚠ EXCEPCIÓN: ...]
 ```
 
+`tipo` ∈ `refactor` · `feat` · `fix` · `test` · `docs` · `chore` · `format`. Asunto en inglés,
+imperativo, sin cuerpo salvo `Origen`/excepción. Sin `Co-authored-by`.
+
 **PR:**
 
 ```text
-Título: Port CCXP · Día NN
+Título: Port CCIP · Día NN
 Base: dev ← port/dia-NN
 Cuerpo:
 - Ítems: ...
-- Commits: CCXP-NNN, ...
-- Excepciones usadas: N / 6
-- Checks: ✅ format / typecheck / lint / test / build
+- Commits: CCIP-NNN, ...
+- Excepciones usadas: N / 5
+- Checks: ✅ typecheck / lint / test / build · format solo si es lunes (§0.7)
 - Evidencia: <curl o captura>
 ```
 
@@ -89,26 +95,56 @@ Cuerpo:
   ya revisado y testeado en el fork.
 - **✅ Adaptación:** cada línea que se escriba o cambie en DESTINO sí cuenta (imports, nombres de
   variables, dominios, constantes).
-- **⚠ Excepción:** fusión de ramas o adaptación extensa que supera 15 líneas. Presupuesto cerrado: 6.
+- **⚠ Excepción:** adaptación extensa que supera 15 líneas. Presupuesto cerrado: 5.
 
-Las 6 excepciones reales del plan: **D2** merge de `drodriguez-dev`, **D3** rename SMTP,
-**D4** `env.ts` adaptado, **D6** `packages/config` adaptado, **D13** compose+Nginx, **D14** docs finales.
+Las 5 excepciones reales del plan: **D3** config SMTP, **D4** `env.ts` adaptado,
+**D6** `packages/config` adaptado, **D13** compose+Nginx, **D14** docs finales.
 
 ### 0.6 Arranque y rollback de cada día
 
+Las ramas se encadenan: cada día parte de la rama del día anterior.
+
 ```powershell
-# Arranque
-git switch dev
-git pull --ff-only
+# Arranque (NN > 01)
+git switch port/dia-(NN-1)
 git switch -c port/dia-NN
 
-# Deshacer antes de abrir PR
+# Día 01: parte de dev
 git switch dev
+git switch -c port/dia-01
+
+# Deshacer antes de abrir PR
+git switch port/dia-(NN-1)
 git branch -D port/dia-NN
 
 # Deshacer después de abrir PR
 git revert <sha>
 ```
+
+### 0.7 Calendario de formato (solo lunes)
+
+`pnpm format` y `pnpm format:check` se ejecutan **únicamente en lunes**. Ningún otro día invoca
+Prettier, ni siquiera en el cierre del día.
+
+| Día | Fecha | Formato |
+| --- | --- | --- |
+| D1–D3 | mié 2 – vie 4 dic | no |
+| D4 | lun 7 dic | no aplica: la config de Prettier cambia el D6 |
+| D5–D7 | mié 9 – vie 11 dic | no |
+| D8 | lun 14 dic | sí: `pnpm format` y después `pnpm format:check` |
+| D9–D12 | mar 15 – vie 18 dic | no |
+| D13 | lun 21 dic | sí: `pnpm format` y después `pnpm format:check` |
+| D14 | mar 22 dic | no: el cierre no ejecuta Prettier |
+
+Reglas:
+
+1. El lunes se ejecuta `pnpm format` y después `pnpm format:check` hasta que pase.
+2. El commit del reformateo usa el tipo `(format)` en el asunto y no consume excepción ni cuenta
+   contra el límite de líneas (§0.5).
+3. Si un archivo nuevo no pasa el check en un día no lunes, se corrige a mano o se espera al lunes
+   siguiente; no se ejecuta `pnpm format`.
+4. Un lunes sin cambios pendientes: `format:check` se ejecuta igual; `format` puede no producir
+   commit.
 
 ---
 
@@ -119,8 +155,8 @@ git revert <sha>
 | Ref | Repo | Estado | Uso |
 | --- | --- | --- | --- |
 | `main` = `dd28ab9` | DESTINO | 24 ene, npm, sin tooling | **No se usa**. |
-| `dev` = `a365442` | DESTINO | 30 nov, pnpm + ESLint/Prettier | **Base del port**. |
-| `origin/drodriguez-dev` = `df3b3c4` | DESTINO | SMTP→`.env`, plantilla separada | Se integra en D2. |
+| `dev` = `a365442` | DESTINO | 30 nov, pnpm + ESLint/Prettier | Origen de `port/dia-01`. |
+| `port/dia-01` = `76df258` | DESTINO | CCIP-002 + CCIP-003 | Base de `port/dia-02`. |
 | `main` = `d3f6f36` | ORIGEN | Fork con este runbook pushado | Fuente de copias. |
 
 **Dato clave:** el árbol del primer commit del fork (`8f3b0ee`, tree `0dd4002…`) es idéntico al de
@@ -149,28 +185,27 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 | 1 | `.gitattributes` | `.gitattributes` | copiar | ✅ |
 | 2 | `.vscode/launch.json` | idem | cambiar `8080`→`3000` | ✅ |
 | 3 | `.prettierignore` | idem | reemplazar | ✅ |
-| 4 | `origin/drodriguez-dev` | `port/dia-02` | merge `--no-ff` | ⚠ #1 |
-| 5 | `app/data/contact-config.json` | (ya borrado por #4) | verificar | ✅ |
-| 6 | `apps/api/src/shared/escape-html.ts` | `server/utils/escape-html.ts` | copiar | 📦 |
-| 7 | `server/api/contacto.post.ts` | idem | usar `escapeHtml` | ✅ |
-| 8 | `apps/web/app/utils/logger.ts` | `server/utils/logger.ts` | copiar | 📦 |
-| 9 | `apps/api/src/config/env.ts` | `server/utils/env.ts` | copiar | ⚠ #3 (D4) |
-| 10 | `apps/api/middleware/cors.ts` | `server/middleware/cors.ts` | copiar + 1 import | ✅ |
-| 11 | `apps/api/routes/health.ts` | `server/api/health.ts` | copiar + 1 import | ✅ |
-| 12 | `apps/api/src/config/version.ts` | `server/utils/version.ts` | copiar | 📦 |
-| 13 | `pnpm-workspace.yaml` | idem | añadir `packages:` | ✅ |
-| 14 | `package.json` root | idem | scripts | ✅ |
-| 15 | `packages/config/**` (6 archivos) | idem | copiar en 2 commits | ⚠ #4 (D6) |
-| 16 | `packages/contracts/src/*` (8 archivos) | idem | copiar en 4 commits | 📦 |
-| 17 | `app/**`, `public/**`, configs | `apps/web/**` | `git mv` en 2 tandas | 📦 |
-| 18 | `server/api/**` | `apps/api/routes/api/**` | `git mv` | 📦 |
-| 19 | `app/data/ubigeo-peru.json` | `apps/api/src/modules/ubigeo/data/` | `git mv` | 📦 |
-| 20 | módulos `contact` / `ubigeo` | `apps/api/src/modules/**` | copiar | 📦 |
-| 21 | `container.ts`, `observability.ts`, tests | `apps/api/src/**`, `plugins/**` | copiar | 📦 |
-| 22 | Dockerfiles, `deploy/**` | idem | copiar | ⚠ #5 (D13) |
-| 23 | sitemap/robots, `/api/v1` | `apps/web/server`, `apps/api/routes` | copiar | 📦 |
-| 24 | `BaseReveal`, `BrandLogo`, `tokens.css`, `tokens.scss` | `apps/web/app/**` | copiar (muestra visual) | 📦 |
-| 25 | README final + tag | DESTINO | adaptar | ⚠ #6 (D14) |
+| 4 | `apps/api/src/shared/escape-html.ts` | `server/utils/escape-html.ts` | copiar | 📦 |
+| 5 | `server/api/contacto.post.ts` | idem | usar `escapeHtml` | ✅ |
+| 6 | `apps/web/app/utils/logger.ts` | `server/utils/logger.ts` | copiar | 📦 |
+| 7 | `apps/api/src/config/env.ts` | `server/utils/env.ts` | copiar | ⚠ #2 (D4) |
+| 8 | `apps/api/middleware/cors.ts` | `server/middleware/cors.ts` | copiar + 1 import | ✅ |
+| 9 | `apps/api/routes/health.ts` | `server/api/health.ts` | copiar + 1 import | ✅ |
+| 10 | `apps/api/src/config/version.ts` | `server/utils/version.ts` | copiar | 📦 |
+| 11 | `pnpm-workspace.yaml` | idem | añadir `packages:` | ✅ |
+| 12 | `package.json` root | idem | scripts | ✅ |
+| 13 | `packages/config/**` (6 archivos) | idem | copiar en 2 commits | ⚠ #3 (D6) |
+| 14 | `packages/contracts/src/*` (8 archivos) | idem | copiar en 4 commits | 📦 |
+| 15 | `app/**`, `public/**`, configs | `apps/web/**` | `git mv` en 2 tandas | 📦 |
+| 16 | `server/api/**` | `apps/api/routes/api/**` | `git mv` | 📦 |
+| 17 | `app/data/ubigeo-peru.json` | `apps/api/src/modules/ubigeo/data/` | `git mv` | 📦 |
+| 18 | módulos `contact` / `ubigeo` | `apps/api/src/modules/**` | copiar | 📦 |
+| 19 | `apps/api/routes/api/**` (fork) | idem | re-export desde container | ✅ |
+| 20 | `container.ts`, `observability.ts`, tests | `apps/api/src/**`, `plugins/**` | copiar | 📦 |
+| 21 | Dockerfiles, `deploy/**` | idem | copiar | ⚠ #4 (D13) |
+| 22 | sitemap/robots, `/api/v1` | `apps/web/server`, `apps/api/routes` | copiar | 📦 |
+| 23 | `BaseReveal`, `BrandLogo`, `tokens.css`, `tokens.scss` | `apps/web/app/**` | copiar (muestra visual) | 📦 |
+| 24 | README final + tag | DESTINO | adaptar | ⚠ #5 (D14) |
 
 ---
 
@@ -182,7 +217,8 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 
 #### Preparación
 
-- **1.0.1 Explicación:** cada día parte de `dev` actualizado para no arrastrar Work en progreso de otro día.
+- **1.0.1 Explicación:** el D1 es la única excepción: parte de `dev` actualizado. Del D2 en adelante
+  cada día parte de la rama del día anterior (§0.6).
 - **1.0.2 Comando:**
   ```powershell
   git switch dev
@@ -233,34 +269,33 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 
 #### Cierre del día
 
-- **1.3.1 Checks:**
-  ```powershell
-  pnpm format:check
-  ```
+- **1.3.1 Checks:** sin Prettier: D1 es miércoles y el formato se ejecuta solo en lunes (§0.7).
+  El primer gate de formato será el D8.
 - **1.3.2 Commits:**
   ```text
-  port(base): anadir gitattributes con eol lf (CCXP-002)
-  port(base): corregir puerto de depuracion a 3000 (CCXP-003)
+  CCIP-002 (refactor): add gitattributes with lf
+  CCIP-003 (refactor): fix debug port to 3000
   ```
-- **1.3.3 PR:** `Port CCXP · Día 01` → `dev`, sin excepciones.
+- **1.3.3 PR:** `Port CCIP · Día 01` → `dev`, sin excepciones.
 - **1.3.4 Registro:** copiar la plantilla de §4 con fecha 2026-12-02.
 
 ---
 
-### D2 — Jue 3 dic · Tipado y SMTP del equipo (excepción #1)
+### D2 — Jue 3 dic · Tipado y base de formato (sin excepciones)
 
-**Objetivo:** que `typecheck` pase e integrar el trabajo del otro equipo sin duplicarlo.
+**Objetivo:** que `typecheck` pase y dejar `.prettierignore` listo para el workspace futuro.
 
 #### Preparación
 
-- **2.0.1 Preparación:** igual que D1, pero con `port/dia-02`.
-- **2.0.2 Explicación:** si el equipo ya fusionó `drodriguez-dev` en `dev` antes de hoy, el merge del
-  paso 2.3 debe omitirse. Verificar con:
+- **2.0.1 Preparación:** la rama del día parte de `port/dia-01`, no de `dev`:
   ```powershell
-  git log --oneline dev..origin/drodriguez-dev
+  git switch port/dia-01
+  git switch -c port/dia-02
   ```
+- **2.0.2 Explicación:** no se integra ninguna rama externa. El SMTP que traía la rama del equipo se
+  rehace en D3 con la convención `SMTP_*`; así el historial queda lineal, rama por día.
 
-#### Paso 2.1 — `.prettierignore` (✅ 1 archivo / 10 líneas)
+#### Paso 2.1 — `.prettierignore` (✅ 1 archivo / 7 líneas)
 
 - **2.1.1 Explicación:** los ignore actuales solo aplican a la raíz. Con `apps/*` y `packages/*`
   haría falta `**/` para que `.nuxt`, `.output` y `dist` se ignoren en cualquier profundidad.
@@ -273,11 +308,11 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
   **/node_modules
   **/public
   pnpm-lock.yaml
-  demo
-  experiment
   ```
-- **2.1.3 Esperado:** `demo` y `experiment` quedan preparados por si se migran después.
-- **2.1.4 Verificación:** `pnpm format:check`.
+- **2.1.3 Esperado:** `git diff --numstat` da `6 6`: los 6 patrones que no son lockfile ganan `**/`;
+  `pnpm-lock.yaml` queda intacto. No se añaden `demo` ni `experiment`.
+- **2.1.4 Verificación:** `git diff --numstat -- .prettierignore` debe mostrar solo ese archivo.
+  El efecto real se comprueba el lunes D8 con `pnpm format:check` (§0.7).
 - **2.1.5 Si falla:** comprobar que no se haya borrado `pnpm-lock.yaml` de la lista.
 
 #### Paso 2.2 — tipado de ubigeo (✅ 3 archivos / ~15 líneas)
@@ -313,66 +348,41 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 - **2.2.6 Verificación:** `pnpm typecheck`.
 - **2.2.7 Si falla:** revisar que el JSON tenga forma `dep → prov → string[]` (lo tiene).
 
-#### Paso 2.3 — integrar `drodriguez-dev` (⚠ excepción #1)
-
-- **2.3.1 Explicación:** el otro equipo ya movió SMTP a `.env`, borró `contact-config.json` y separó
-  la plantilla. Rehacerlo generaría conflictos y duplicaría su trabajo. Se integra tal cual.
-- **2.3.2 Comando:**
-  ```powershell
-  git merge --no-ff origin/drodriguez-dev -m 'port(secretos): integrar SMTP a entorno del equipo (EXCEPCION)'
-  ```
-- **2.3.3 Esperado:** 6 archivos afectados, ~150 líneas. Trae `.env.example` con `NUXT_SMTP_*`.
-- **2.3.4 Verificación:**
-  ```powershell
-  git show --stat --oneline HEAD
-  Test-Path app/data/contact-config.json
-  ```
-  El segundo comando debe devolver `False`.
-- **2.3.5 Si hay conflictos:** resolver **a favor de `drodriguez-dev`** en `nuxt.config.ts` y
-  `server/api/contacto.post.ts`; el rename de variables se hace mañana, no hoy.
-- **2.3.6 Justificación de la excepción:** es una fusión de una rama del equipo; partirla en commits
-  pequeños alteraría su historial y no aportaría valor.
-
 #### Cierre del día
 
-- **2.4.1 Checks:** `pnpm typecheck`, `pnpm lint`, `pnpm format:check`.
-- **2.4.2 Commits:**
+- **2.3.1 Checks:** `pnpm typecheck`, `pnpm lint`. Sin Prettier: D2 es jueves (§0.7).
+- **2.3.2 Commits:**
   ```text
-  port(base): ampliar prettierignore para workspaces futuros (CCXP-004)
-  port(api): tipar handlers de ubigeo sin any (CCXP-005)
-  port(secretos): integrar SMTP a entorno del equipo (EXCEPCION) (CCXP-006)
+  CCIP-004 (refactor): expand prettierignore for future workspaces
+  CCIP-005 (refactor): type ubigeo handlers without any
   ```
-- **2.4.3 PR:** con el texto de excepción #1 en el cuerpo.
+- **2.3.3 PR:** `Port CCIP · Día 02`, sin excepciones.
+- **2.3.4 Registro:** copiar la plantilla de §4 con fecha 2026-12-03.
 
 ---
 
-### D3 — Vie 4 dic · Variables SMTP, escape y logger (excepción #2)
+### D3 — Vie 4 dic · Configuración SMTP, escape y logger (excepción #1)
 
 **Objetivo:** unificar la convención acordada `SMTP_*` y cerrar la inyección HTML del correo.
 
-#### Paso 3.1 — rename de variables (⚠ excepción #2)
+#### Paso 3.1 — configuración SMTP en entorno (⚠ excepción #1)
 
-- **3.1.1 Explicación:** el equipo usaba `NUXT_SMTP_*`; nuestro `apps/api` usa `SMTP_*`. Elegimos la
-  convención del fork para no tener dos esquemas cuando se extraiga la API el D9.
-- **3.1.2 `DESTINO/.env.example`:**
-  ```diff
-  -NUXT_SMTP_HOST=smtp.gmail.com
-  -NUXT_SMTP_PORT=465
-  -NUXT_SMTP_SECURE=true
-  -NUXT_SMTP_USER=
-  -NUXT_SMTP_APP_PASSWORD=
-  -NUXT_MAIL_TO=
-  +SMTP_HOST=smtp.gmail.com
-  +SMTP_PORT=465
-  +SMTP_SECURE=true
-  +SMTP_USER=
-  +SMTP_PASSWORD=
-  +MAIL_FROM=
-  +MAIL_TO=
-  +CORS_ORIGINS=
-  +LOG_LEVEL=info
+- **3.1.1 Explicación:** el handler actual lee `app/data/contact-config.json`, con credenciales dentro
+  del repo y sin validación. Se sustituye por `.env` + `runtimeConfig`. Se usa la convención
+  `SMTP_*` del fork para que D9/D10 no tengan que renombrar nada.
+- **3.1.2 Crear `DESTINO/.env.example`:**
+  ```text
+  SMTP_HOST=smtp.gmail.com
+  SMTP_PORT=465
+  SMTP_SECURE=true
+  SMTP_USER=
+  SMTP_PASSWORD=
+  MAIL_FROM=
+  MAIL_TO=
+  CORS_ORIGINS=
+  LOG_LEVEL=info
   ```
-- **3.1.3 `DESTINO/nuxt.config.ts`:**
+- **3.1.3 `DESTINO/nuxt.config.ts`:** añadir al objeto de configuración:
   ```ts
     runtimeConfig: {
       smtp: {
@@ -385,19 +395,25 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
       mailTo: process.env.MAIL_TO ?? '',
     },
   ```
-- **3.1.4 Esperado:** cero referencias a `NUXT_SMTP_` en el repo.
+  `!== 'false'` es deliberado: `SMTP_SECURE=true` debe dar `true`.
+- **3.1.4 `DESTINO/server/api/contacto.post.ts`:** reemplazar `contactConfig` por `useRuntimeConfig()`;
+  el remitente pasa a ser `process.env.MAIL_FROM || smtp.user`. Borrar
+  `app/data/contact-config.json` y `app/types/contact-config.types.ts`.
 - **3.1.5 Verificación:**
   ```powershell
-  git grep -n NUXT_SMTP_
+  Test-Path app/data/contact-config.json   # False
+  git grep -n NUXT_SMTP_                   # sin resultados
+  git check-ignore .env                    # debe imprimir .env
   ```
-  Debe no devolver nada.
-- **3.1.6 Si falla:** buscar en `deploy/` o README; si aparece, cambiarlo aquí también.
-- **3.1.7 Aviso:** en el cuerpo del PR: "El equipo debe actualizar su `.env` productivo".
+- **3.1.6 Justificación de la excepción:** son 5 archivos y ~40 líneas entre config, handler y
+  borrados; partirla dejaría el formulario roto entre commits.
+- **3.1.7 Aviso:** el `.env` local debe recrearse desde `.env.example` con la contraseña **rotada**;
+  la anterior quedó expuesta y no se commitea nunca.
 
 #### Paso 3.2 — escape HTML (✅ 2 archivos / ~24 líneas adaptadas)
 
-- **3.2.1 Explicación:** `buildContactEmail` interpolaba `body.*` directamente en HTML. Un `<script>`
-  en el mensaje llegaba al correo. Se escapa antes de construir el template.
+- **3.2.1 Explicación:** el handler interpola `body.*` directamente en el HTML. Un `<script>` en el
+  mensaje llega al correo. Se escapa cada valor antes de construir el template.
 - **3.2.2 Crear `DESTINO/server/utils/escape-html.ts` (📦 copia literal de ORIGEN):**
   ```ts
   const HTML_ENTITIES: Record<string, string> = {
@@ -417,19 +433,28 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
   ```diff
   +import { escapeHtml } from '../utils/escape-html'
   ...
-  -    html: buildContactEmail(body),
-  +    html: buildContactEmail({
-  +      ...body,
-  +      nombres: escapeHtml(body.nombres),
-  +      apellidos: escapeHtml(body.apellidos),
-  +      empresa: escapeHtml(body.empresa ?? ''),
-  +      mensaje: escapeHtml(body.mensaje).replace(/\r?\n/g, '<br />'),
-  +    }),
+  -      <p><b>Tipo:</b> ${body.tipo}</p>
+  -      <p><b>Nombre:</b> ${body.nombres} ${body.apellidos}</p>
+  -      <p><b>DNI:</b> ${body.dni}</p>
+  -      <p><b>Empresa:</b> ${body.empresa || '-'}</p>
+  -      <p><b>Teléfono:</b> ${body.telefono}</p>
+  -      <p><b>Email:</b> ${body.email}</p>
+  -      <p>${body.departamento} / ${body.provincia} / ${body.distrito}</p>
+  -      <p>${body.mensaje}</p>
+  +      <p><b>Tipo:</b> ${escapeHtml(body.tipo)}</p>
+  +      <p><b>Nombre:</b> ${escapeHtml(body.nombres)} ${escapeHtml(body.apellidos)}</p>
+  +      <p><b>DNI:</b> ${escapeHtml(body.dni)}</p>
+  +      <p><b>Empresa:</b> ${escapeHtml(body.empresa || '-')}</p>
+  +      <p><b>Teléfono:</b> ${escapeHtml(body.telefono)}</p>
+  +      <p><b>Email:</b> ${escapeHtml(body.email)}</p>
+  +      <p>${escapeHtml(body.departamento)} / ${escapeHtml(body.provincia)} / ${escapeHtml(body.distrito)}</p>
+  +      <p>${escapeHtml(body.mensaje).replace(/\r?\n/g, '<br />')}</p>
   ```
 - **3.2.4 Esperado:** el correo sigue viéndose igual; los caracteres peligrosos salen como entidades.
 - **3.2.5 Verificación:** enviar un payload de prueba con `mensaje: "<script>alert(1)</script>"`
   y revisar el HTML generado (o el test del D10).
-- **3.2.6 Si falla:** comprobar que `ContactPayload` acepte `empresa` opcional (lo acepta).
+- **3.2.6 Si falla:** comprobar que los valores sean `string`; `empresa` puede llegar `undefined` y el
+  `|| '-'` ya lo cubre.
 
 #### Paso 3.3 — logger (📦 1 archivo / 10 líneas)
 
@@ -439,17 +464,17 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 
 #### Cierre del día
 
-- **3.4.1 Checks:** `pnpm typecheck`, `pnpm lint`, `pnpm format:check`.
+- **3.4.1 Checks:** `pnpm typecheck`, `pnpm lint`. Sin Prettier: D3 es viernes (§0.7).
 - **3.4.2 Commits:**
   ```text
-  port(secretos): unificar variables SMTP con prefijo SMTP_* (CCXP-007)
-  port(api): escapar HTML del correo de contacto (CCXP-008)
-  port(api): anadir logger centralizado (CCXP-009)
+  CCIP-007 (refactor): move SMTP config to env variables
+  CCIP-008 (fix): escape HTML in contact email
+  CCIP-009 (refactor): add centralized logger
   ```
 
 ---
 
-### D4 — Lun 7 dic · Entorno validado y CORS (excepción #3)
+### D4 — Lun 7 dic · Entorno validado y CORS (excepción #2)
 
 **Objetivo:** que el servidor fallo rápido si falta SMTP y que CORS no sea `*`.
 
@@ -473,7 +498,7 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 - **4.1.4 Esperado:** `pnpm-lock.yaml` cambia. Se commitea aparte con `⚠ generado`.
 - **4.1.5 Verificación:** `pnpm --version` debe devolver **12.15.0**, el fijado en el `packageManager` de DESTINO (no el 12.23.0 del fork). Si devuelve otro valor, no ejecutar `pnpm install` hasta corregirlo.
 
-#### Paso 4.2 — `env.ts` (⚠ excepción #3)
+#### Paso 4.2 — `env.ts` (⚠ excepción #2)
 
 - **4.2.1 Explicación:** es el corazón de la configuración; partirlo en dos archivos dejaría un
   estado intermedio donde el servidor arranca sin validar.
@@ -504,12 +529,15 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 #### Cierre del día
 
 - **4.4.1 Checks:** `pnpm typecheck`, `pnpm build`.
-- **4.4.2 Commits:**
+- **4.4.2 Nota de formato:** D4 es lunes, pero no se ejecuta Prettier: `.prettierrc` todavía usa
+  `tabWidth: 4` y la config centralizada (`tabWidth: 2`) llega el D6. El primer formateo real es
+  el D8 (§0.7).
+- **4.4.3 Commits:**
   ```text
-  port(base): anadir dependencias de validacion y logging (CCXP-010)
-  port(base): regenerar lockfile tras dependencias (CCXP-011)
-  port(api): validar entorno al arrancar (EXCEPCION) (CCXP-012)
-  port(api): anadir middleware CORS restrictivo (CCXP-013)
+  CCIP-010 (chore): add validation and logging dependencies
+  CCIP-011 (chore): regenerate lockfile after dependencies
+  CCIP-012 (feat): validate env at startup (EXCEPTION)
+  CCIP-013 (feat): add restrictive CORS middleware
   ```
 
 ---
@@ -517,6 +545,14 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 ### D5 — Mié 9 dic · Health, shutdown y primer test
 
 **Objetivo:** darle a Compose/PM2 una señal de vida y cerrar recursos limpio.
+
+#### Preparación
+
+- **5.0.1 Comando:**
+  ```powershell
+  git switch port/dia-04
+  git switch -c port/dia-05
+  ```
 
 #### Paso 5.1 — `/health` (✅ 2 archivos / 11 líneas)
 
@@ -578,11 +614,11 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
   pnpm dev
   curl http://localhost:3000/health
   ```
-- **5.4.2 Commits:** `CCXP-014` health, `CCXP-015` shutdown, `CCXP-016` test env.
+- **5.4.2 Commits:** `CCIP-014` health, `CCIP-015` shutdown, `CCIP-016` test env.
 
 ---
 
-### D6 — Jue 10 dic · Skeleton del workspace (excepción #4)
+### D6 — Jue 10 dic · Skeleton del workspace (excepción #3)
 
 **Objetivo:** declarar `apps/*` y `packages/*` sin mover archivos todavía.
 
@@ -605,7 +641,7 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 - **6.2.2 Añadir a `scripts`:** `"test": "pnpm -r test"`, `"generate": "pnpm --filter @ccxp/web generate"`.
 - **6.2.3 Verificación:** `pnpm test` (aún no hay tests en paquetes, debe terminar sin error).
 
-#### Paso 6.3 — `packages/config` (⚠ excepción #4)
+#### Paso 6.3 — `packages/config` (⚠ excepción #3)
 
 - **6.3.1 Explicación:** centraliza ESLint, Prettier y tsconfig. Se copia tal cual del fork y se
   ajustan solo los imports que apuntan a `@ccxp/config`.
@@ -634,18 +670,27 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
   export default config
   ```
 - **6.4.3 Borrar `DESTINO/.prettierrc`.**
-- **6.4.4 Verificación:** `pnpm format:check` (puede pedir reformat; ejecutar `pnpm format` una sola vez).
+- **6.4.4 Verificación:** `pnpm lint`. No se ejecuta Prettier: la config recién cambió y el
+  reformateo va al lunes D8 (§0.7).
 
 #### Cierre del día
 
-- **6.5.1 Checks:** `pnpm install`, `pnpm format:check`, `pnpm typecheck`, `pnpm lint`.
-- **6.5.2 Commits:** `CCXP-017` workspace, `CCXP-018` scripts, `CCXP-019`/`020` config, `CCXP-021` prettier.
+- **6.5.1 Checks:** `pnpm install`, `pnpm typecheck`, `pnpm lint`. Sin Prettier: D6 es jueves (§0.7).
+- **6.5.2 Commits:** `CCIP-017` workspace, `CCIP-018` scripts, `CCIP-019`/`020` config, `CCIP-021` prettier.
 
 ---
 
 ### D7 — Vie 11 dic · Contratos Zod
 
 **Objetivo:** una sola fuente de tipos y validación para web y API.
+
+#### Preparación
+
+- **7.0.1 Comando:**
+  ```powershell
+  git switch port/dia-06
+  git switch -c port/dia-07
+  ```
 
 #### Paso 7.1 — paquete (📦 1 archivo)
 
@@ -670,7 +715,7 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 
 #### Cierre del día
 
-- **7.4.1 Commits:** `CCXP-022` package, `CCXP-023` contact, `CCXP-024` ubigeo+problem, `CCXP-025` tests.
+- **7.4.1 Commits:** `CCIP-022` package, `CCIP-023` contact, `CCIP-024` ubigeo+problem, `CCIP-025` tests.
 
 ---
 
@@ -685,8 +730,7 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 
 - **8.0.1 Comando:**
   ```powershell
-  git switch dev
-  git pull --ff-only
+  git switch port/dia-07
   git switch -c port/dia-08
   mkdir -p apps/web/app
   ```
@@ -714,7 +758,7 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 - **8.1.4 Si falla:** algún destino ya existe; borrar el directorio vacío de destino y reintentar.
 - **8.1.5 Commit:**
   ```text
-  port(workspace): mover app y public a apps/web (parte 1) (CCXP-026)
+  CCIP-026 (refactor): move app and public to apps/web (part 1)
   ```
 
 #### Paso 8.2 — tanda B (7 renames, 0 líneas)
@@ -735,9 +779,28 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
   +  compatibilityDate: '2026-11-20',
   ```
   `srcDir: 'app'` se conserva: ahora es relativo a `apps/web`.
-- **8.2.3 Commit:**
+- **8.2.3 Crear `DESTINO/apps/web/package.json`:**
+  ```json
+  {
+    "name": "@ccxp/web",
+    "private": true,
+    "type": "module",
+    "scripts": {
+      "dev": "nuxt dev",
+      "build": "nuxt build",
+      "preview": "nuxt preview",
+      "postinstall": "nuxt prepare",
+      "typecheck": "nuxt typecheck",
+      "lint": "eslint ."
+    }
+  }
+  ```
+  Sin `dependencies` todavía: las del root resuelven por el `node_modules` superior. Copiar el
+  `package.json` literal del fork (Nuxt 4.7.0, `@ccxp/contracts`, `sass`, Tailwind) se hace en D14
+  si se decide alinear versiones; hacerlo hoy rompe el lockfile y el alcance del día.
+- **8.2.4 Commit:**
   ```text
-  port(workspace): mover configuracion a apps/web (CCXP-027)
+  CCIP-027 (refactor): move config to apps/web
   ```
 
 #### Paso 8.3 — reactivar scripts (✅ 1 archivo / 3 líneas)
@@ -755,13 +818,36 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
   pnpm build
   curl http://localhost:3000/
   ```
-- **8.3.4 Commit:** `CCXP-028`.
+- **8.3.4 Commit:** `CCIP-028`.
+
+#### Cierre del día
+
+- **8.4.1 Checks de formato (lunes, §0.7):**
+  ```powershell
+  pnpm format
+  pnpm format:check
+  ```
+  Esperado: el primero reescribe el código a `tabWidth: 2`; el segundo termina sin avisos.
+- **8.4.2 Commit del reformateo:**
+  ```text
+  <ID> (format): apply formatting with centralized config
+  ```
+  Al ser un commit generado no consume excepción y no cuenta contra el límite de líneas (§0.5).
+- **8.4.3 Checks del día:** `pnpm typecheck`, `pnpm lint`, `pnpm build`.
 
 ---
 
 ### D9 — Mar 15 dic · Nace `apps/api`
 
 **Objetivo:** servidor independiente con las mismas 4 rutas públicas.
+
+#### Preparación
+
+- **9.0.1 Comando:**
+  ```powershell
+  git switch port/dia-08
+  git switch -c port/dia-09
+  ```
 
 #### Paso 9.1 — configuración de Nitro (📦 1 archivo / 6 líneas)
 
@@ -818,8 +904,8 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 
 #### Cierre del día
 
-- **9.6.1 Commits:** `CCXP-029` nitro config, `CCXP-030` package, `CCXP-031` routes,
-  `CCXP-032` datos, `CCXP-033` proxy.
+- **9.6.1 Commits:** `CCIP-029` nitro config, `CCIP-030` package, `CCIP-031` routes,
+  `CCIP-032` datos, `CCIP-033` proxy.
 
 ---
 
@@ -833,8 +919,7 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
   Hoy se crea el caso de uso de contacto sin tocar las rutas públicas.
 - **10.0.2 Comando:**
   ```powershell
-  git switch dev
-  git pull --ff-only
+  git switch port/dia-09
   git switch -c port/dia-10
   mkdir -p apps/api/src/modules/contact
   ```
@@ -848,8 +933,8 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
   `env.ts` (compatible con `SMTP_*`, decidido en D3), así que no hay que renombrar nada.
 - **10.1.2 Comando:**
   ```powershell
-  Copy-Item 'F:\ccip\nuevProj\ccxp\apps\api\src\modules\contact\mail-sender.ts' 'apps\api\src\modules\contact\mail-sender.ts'
-  Copy-Item 'F:\ccip\nuevProj\ccxp\apps\api\src\modules\contact\smtp-mail-sender.ts' 'apps\api\src\modules\contact\smtp-mail-sender.ts'
+  Copy-Item 'C:\Users\dante\work\ccxp\apps\api\src\modules\contact\mail-sender.ts' 'apps\api\src\modules\contact\mail-sender.ts'
+  Copy-Item 'C:\Users\dante\work\ccxp\apps\api\src\modules\contact\smtp-mail-sender.ts' 'apps\api\src\modules\contact\smtp-mail-sender.ts'
   ```
 - **10.1.3 Esperado:** 2 archivos nuevos sin ninguna línea editada (`📦`).
 - **10.1.4 Verificación:** `pnpm --filter @ccxp/api typecheck`.
@@ -871,29 +956,27 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 
 #### Paso 10.3 — plantilla (📦 1 archivo + 1 borrado)
 
-- **10.3.1 Explicación:** la nueva plantilla usa `escapeHtml`, con lo que el escape del D3 queda
-  centralizado en un solo lugar. La vieja `contactEmailTemplate.ts` (traída por `drodriguez-dev`)
-  ya no se usa y dejaría dos plantillas compitiendo.
-- **10.3.2 Comandos:**
+- **10.3.1 Explicación:** la plantilla del fork usa `escapeHtml` y sustituye al HTML inline que hoy
+  vive en la ruta de contacto. Se copia ahora; la ruta antigua se reemplaza en D12 cuando las rutas
+  se cableen al container, y el HTML inline desaparece con ella.
+- **10.3.2 Comando:**
   ```powershell
-  Copy-Item 'F:\ccip\nuevProj\ccxp\apps\api\src\modules\contact\email-template.ts' 'apps\api\src\modules\contact\email-template.ts'
-  git rm server/utils/contactEmailTemplate.ts
+  Copy-Item 'C:\Users\dante\work\ccxp\apps\api\src\modules\contact\email-template.ts' 'apps\api\src\modules\contact\email-template.ts'
   ```
-- **10.3.3 Esperado:** 1 archivo nuevo, 1 archivo borrado, 0 líneas adaptadas.
-- **10.3.4 Verificación:** `git grep -n "contactEmailTemplate"` → sin resultados.
-- **10.3.5 Si falla:** si `git rm` se queja de que el archivo ya no está, significa que D2 se
-  resolvió de otra forma; continuar sin borrar.
+- **10.3.3 Esperado:** 1 archivo nuevo, 0 líneas adaptadas.
+- **10.3.4 Verificación:** `git grep -n "escapeHtml" apps/api/src/modules/contact`.
+- **10.3.5 Si falla:** comprobar que D3 copió `server/utils/escape-html.ts`; la plantilla lo importa.
 
 #### Cierre del día
 
 - **10.4.1 Checks:** `pnpm --filter @ccxp/api typecheck`, `pnpm test` (20 tests).
 - **10.4.2 Commits:**
   ```text
-  port(api): anadir frontera MailSender y SMTP (CCXP-034)
-  port(api): anadir servicio de contacto (CCXP-035)
-  port(api): unificar plantilla de correo (CCXP-036)
+  CCIP-034 (feat): add MailSender boundary and SMTP
+  CCIP-035 (feat): add contact service
+  CCIP-036 (refactor): unify email template
   ```
-- **10.4.3 PR:** `Port CCXP · Día 10` → `dev`, sin excepciones.
+- **10.4.3 PR:** `Port CCIP · Día 10` → `dev`, sin excepciones.
 
 ---
 
@@ -905,8 +988,7 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
   el D9. Hoy se crea la lógica que lo consulta; las rutas siguen sirviendo lo mismo que en `dev`.
 - **11.0.2 Comando:**
   ```powershell
-  git switch dev
-  git pull --ff-only
+  git switch port/dia-10
   git switch -c port/dia-11
   mkdir -p apps/api/src/modules/ubigeo
   ```
@@ -962,9 +1044,9 @@ Esperado: un array JSON de provincias, igual que en `dev`.
 
 - **11.4.1 Commits:**
   ```text
-  port(api): anadir tipos y repositorio de ubigeo (CCXP-037)
-  port(api): anadir servicio de ubigeo (CCXP-038)
-  port(api): anadir controllers delgados (CCXP-039)
+  CCIP-037 (feat): add ubigeo types and repository
+  CCIP-038 (feat): add ubigeo service
+  CCIP-039 (refactor): add thin controllers
   ```
 
 ---
@@ -977,8 +1059,7 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   usando el handler antiguo; después de hoy usan el servicio inyectado, sin cambiar su contrato.
 - **12.0.2 Comando:**
   ```powershell
-  git switch dev
-  git pull --ff-only
+  git switch port/dia-11
   git switch -c port/dia-12
   mkdir -p apps/api/src/config apps/api/plugins
   ```
@@ -995,6 +1076,38 @@ Esperado: un array JSON de provincias, igual que en `dev`.
 - **12.1.4 Verificación:** `pnpm --filter @ccxp/api typecheck`.
 - **12.1.5 Si falla:** si el contenedor importa `@ccxp/config`, verificar que D6 copió
   `packages/config` y que `pnpm install` resolvió el workspace.
+
+#### Paso 12.2 — cablear rutas al container (✅ 4 archivos / ~10 líneas)
+
+- **12.2.1 Explicación:** el D9 movió los handlers **tal cual**, así que siguen ejecutando la lógica
+  antigua. Se reemplaza su contenido por el re-export del fork, que delega en el controller
+  inyectado. Sin este paso el container nunca se usa y los servicios de D10/D11 quedan muertos.
+- **12.2.2 Contenido exacto de las 4 rutas:**
+  ```ts
+  // apps/api/routes/api/contacto.post.ts
+  export { contactController as default } from '../../src/container'
+
+  // apps/api/routes/api/ubigeo/departamentos.get.ts
+  import { ubigeoControllers } from '../../../src/container'
+  export default ubigeoControllers.getDepartamentos
+
+  // apps/api/routes/api/ubigeo/provincias/[dep].get.ts
+  import { ubigeoControllers } from '../../../../src/container'
+  export default ubigeoControllers.getProvincias
+
+  // apps/api/routes/api/ubigeo/distritos/[dep]/[prov].get.ts
+  import { ubigeoControllers } from '../../../../../src/container'
+  export default ubigeoControllers.getDistritos
+  ```
+- **12.2.3 Esperado:** mismas respuestas que en `dev`, pero a través del servicio.
+- **12.2.4 Verificación:**
+  ```powershell
+  git grep -n "contact-config" apps/api/routes   # sin resultados
+  pnpm --filter @ccxp/api typecheck
+  ```
+- **12.2.5 Si falla:** contar los `../` desde el archivo de ruta hasta `apps/api/src`; el error típico
+  es un salto de menos.
+- **12.2.6 Commit:** entra con CCIP-040 junto al composition root: uno sin el otro no funciona.
 
 #### Paso 12.2 — tests (📦 2 archivos / 97 líneas)
 
@@ -1030,14 +1143,14 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   se añaden en D14; el total final debe ser 29, idéntico al fork.
 - **12.4.2 Commits:**
   ```text
-  port(api): anadir composition root (CCXP-040)
-  port(api): anadir tests de contacto y ubigeo (CCXP-041)
-  port(api): anadir observabilidad y mover config (CCXP-042)
+  CCIP-040 (feat): add composition root and wire routes
+  CCIP-041 (test): add contact and ubigeo service tests
+  CCIP-042 (feat): add observability and move config
   ```
 
 ---
 
-### D13 — Lun 21 dic · Deploy (excepción #5)
+### D13 — Lun 21 dic · Deploy (excepción #4)
 
 #### Preparación
 
@@ -1045,8 +1158,7 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   imágenes (web :3000, API :3001) detrás de Nginx, con un solo dominio público.
 - **13.0.2 Comando:**
   ```powershell
-  git switch dev
-  git pull --ff-only
+  git switch port/dia-12
   git switch -c port/dia-13
   mkdir -p deploy/nginx
   ```
@@ -1058,22 +1170,22 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   son dos unidades de build independientes.
 - **13.1.2 Comandos:**
   ```powershell
-  Copy-Item 'F:\ccip\nuevProj\ccxp\apps\api\Dockerfile' 'apps\api\Dockerfile'
-  Copy-Item 'F:\ccip\nuevProj\ccxp\apps\web\Dockerfile' 'apps\web\Dockerfile'
+  Copy-Item 'C:\Users\dante\work\ccxp\apps\api\Dockerfile' 'apps\api\Dockerfile'
+  Copy-Item 'C:\Users\dante\work\ccxp\apps\web\Dockerfile' 'apps\web\Dockerfile'
   ```
 - **13.1.3 Esperado:** `apps/api/Dockerfile` (27 líneas) y `apps/web/Dockerfile` (33 líneas), sin editar.
 - **13.1.4 Verificación:** `docker build -t ccxp-api ./apps/api` (opcional si Docker está disponible).
 - **13.1.5 Si falla:** comprobar que `pnpm-lock.yaml` esté en la raíz; los Dockerfiles lo copian
   desde ahí antes de instalar con `--frozen-lockfile`.
 
-#### Paso 13.2 — compose + Nginx (⚠ excepción #5, 2 archivos / 199 líneas adaptadas)
+#### Paso 13.2 — compose + Nginx (⚠ excepción #4, 2 archivos / 199 líneas adaptadas)
 
 - **13.2.1 Explicación:** Compose define la topología (web, api, nginx) y Nginx enruta `/api` a la
   API. Son indivisibles: publicar solo uno dejaría el proxy apuntando a un servicio inexistente.
 - **13.2.2 Comandos:**
   ```powershell
-  Copy-Item 'F:\ccip\nuevProj\ccxp\deploy\docker-compose.yml' 'deploy\docker-compose.yml'
-  Copy-Item 'F:\ccip\nuevProj\ccxp\deploy\nginx\ccip.conf' 'deploy\nginx\ccip.conf'
+  Copy-Item 'C:\Users\dante\work\ccxp\deploy\docker-compose.yml' 'deploy\docker-compose.yml'
+  Copy-Item 'C:\Users\dante\work\ccxp\deploy\nginx\ccip.conf' 'deploy\nginx\ccip.conf'
   ```
 - **13.2.3 Adaptación:** buscar `tu-dominio.com`. Si el dominio ya fue confirmado por el equipo,
   reemplazarlo; si no, **dejar el placeholder** y anotar en el PR: "pendiente de dominio real".
@@ -1098,28 +1210,33 @@ Esperado: un array JSON de provincias, igual que en `dev`.
 
 #### Cierre del día
 
-- **13.4.1 Commits:**
-  ```text
-  port(deploy): anadir Dockerfile de API (CCXP-043)
-  port(deploy): anadir Dockerfile de web (CCXP-044)
-  port(deploy): anadir compose y Nginx (EXCEPCION) (CCXP-045)
-  port(deploy): anadir dockerignore y runbook (CCXP-046)
+- **13.4.1 Checks de formato (lunes, §0.7):**
+  ```powershell
+  pnpm format
+  pnpm format:check
   ```
-- **13.4.2 PR:** incluir la excepción #5 y el estado del dominio (real o placeholder).
+- **13.4.2 Commits:**
+  ```text
+  CCIP-043 (build): add API Dockerfile
+  CCIP-044 (build): add web Dockerfile
+  CCIP-045 (build): add compose and Nginx (EXCEPTION)
+  CCIP-046 (docs): add dockerignore and deploy runbook
+  ```
+  Si `pnpm format` produce cambios, se commitean aparte con el tipo `(format)`.
+- **13.4.3 PR:** incluir la excepción #4 y el estado del dominio (real o placeholder).
 
 ---
 
-### D14 — Mar 22 dic · SEO, v1, muestra visual y cierre (excepción #6)
+### D14 — Mar 22 dic · SEO, v1, muestra visual y cierre (excepción #5)
 
 #### Preparación
 
 - **14.0.1 Explicación:** último día. Se cierran SEO, la API versionada, una muestra del rediseño y
-  la documentación. Solo el commit de documentación usa la excepción #6 (la última del presupuesto);
+  la documentación. Solo el commit de documentación usa la excepción #5 (la última del presupuesto);
   el resto son copias literales (`📦`) o adaptaciones de 1–2 líneas.
 - **14.0.2 Comando:**
   ```powershell
-  git switch dev
-  git pull --ff-only
+  git switch port/dia-13
   git switch -c port/dia-14
   ```
 
@@ -1129,9 +1246,9 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   Las rutas `.get.ts` leen `NUXT_PUBLIC_SITE_URL`, así que el mismo build sirve para cualquier dominio.
 - **14.1.2 Comandos:**
   ```powershell
-  Copy-Item 'F:\ccip\nuevProj\ccxp\apps\web\server\routes\sitemap.xml.get.ts' 'apps\web\server\routes\'
-  Copy-Item 'F:\ccip\nuevProj\ccxp\apps\web\server\routes\robots.txt.get.ts' 'apps\web\server\routes\'
-  Copy-Item 'F:\ccip\nuevProj\ccxp\apps\web\server\utils\site-url.ts' 'apps\web\server\utils\'
+  Copy-Item 'C:\Users\dante\work\ccxp\apps\web\server\routes\sitemap.xml.get.ts' 'apps\web\server\routes\'
+  Copy-Item 'C:\Users\dante\work\ccxp\apps\web\server\routes\robots.txt.get.ts' 'apps\web\server\routes\'
+  Copy-Item 'C:\Users\dante\work\ccxp\apps\web\server\utils\site-url.ts' 'apps\web\server\utils\'
   git rm apps/web/public/sitemap.xml apps/web/public/robots.txt
   ```
 - **14.1.3 Esperado:** 3 archivos nuevos + 2 borrados, 0 líneas adaptadas.
@@ -1177,10 +1294,10 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   importar sus 21 MB de artefactos QA. El resto queda para Fase 4 (§5).
 - **14.3.2 Comandos:** copiar los archivos **que sí existen** en el fork:
   ```powershell
-  Copy-Item 'F:\ccip\nuevProj\ccxp\experiment\app\components\base\BaseReveal.vue' 'apps\web\app\components\'
-  Copy-Item 'F:\ccip\nuevProj\ccxp\experiment\app\components\ui\BrandLogo.vue' 'apps\web\app\components\'
-  Copy-Item 'F:\ccip\nuevProj\ccxp\apps\web\app\styles\tokens.css' 'apps\web\app\assets\css\'
-  Copy-Item 'F:\ccip\nuevProj\ccxp\apps\web\app\styles\tokens.scss' 'apps\web\app\assets\css\'
+  Copy-Item 'C:\Users\dante\work\ccxp\experiment\app\components\base\BaseReveal.vue' 'apps\web\app\components\'
+  Copy-Item 'C:\Users\dante\work\ccxp\experiment\app\components\ui\BrandLogo.vue' 'apps\web\app\components\'
+  Copy-Item 'C:\Users\dante\work\ccxp\apps\web\app\styles\tokens.css' 'apps\web\app\assets\css\'
+  Copy-Item 'C:\Users\dante\work\ccxp\apps\web\app\styles\tokens.scss' 'apps\web\app\assets\css\'
   ```
   > No existen `BaseButton.vue` ni `BaseInput.vue` en `experiment/`; usar `BaseReveal.vue` (22 líneas)
   > y `BrandLogo.vue` (37 líneas). Tokens: 23 y 19 líneas. Total 101 líneas en 4 archivos.
@@ -1190,7 +1307,7 @@ Esperado: un array JSON de provincias, igual que en `dev`.
 - **14.3.5 Si falla:** si `BrandLogo.vue` importa desde `@/components/ui/...`, ajustar el alias en
   `apps/web/nuxt.config.ts` (1 línea adaptada) o copiar también `ui/StatusDot.vue` (12 líneas).
 
-#### Paso 14.4 — cierre (⚠ excepción #6, docs)
+#### Paso 14.4 — cierre (⚠ excepción #5, docs)
 
 - **14.4.1 Explicación:** el README de `dev` describe un Nuxt simple; ya no es cierto. Debe explicar
   el workspace, los comandos y el deploy, o el equipo no podrá operar lo portado.
@@ -1208,24 +1325,25 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   curl http://localhost:3000/robots.txt
   ```
   Las 7 URLs deben devolver 200.
-- **14.4.4 Checks finales:**
+- **14.4.4 Checks finales:** sin Prettier: el último lunes de formato es el D13 (§0.7).
   ```powershell
-  pnpm format:check
   pnpm typecheck
   pnpm lint
   pnpm test
   pnpm build
   ```
+  Si un archivo nuevo del D14 no pasa `prettier --check` sobre ese archivo concreto, corregirlo a
+  mano; no ejecutar `pnpm format` (D14 es martes).
 - **14.4.5 Tag:**
   ```powershell
   git tag -a v1.0.0-port -m 'Entrega CCIP port desde fork'
   ```
 - **14.4.6 Commits:**
   ```text
-  port(seo): generar sitemap y robots desde la URL publica (CCXP-047)
-  port(api): anadir API v1 semantica y sus tests (CCXP-048)
-  port(ui): anadir muestra del diseno del fork (CCXP-049)
-  docs(port): documentar arquitectura y operacion tras el traslado (EXCEPCION) (CCXP-050)
+  CCIP-047 (feat): generate sitemap and robots from public URL
+  CCIP-048 (feat): add semantic v1 API and tests
+  CCIP-049 (feat): add fork design showcase
+  CCIP-050 (docs): document architecture and operation (EXCEPTION)
   ```
 
 ---
@@ -1239,10 +1357,10 @@ Esperado: un array JSON de provincias, igual que en `dev`.
 - Rama: port/dia-NN → dev
 - Subpasos ejecutados: ...
 - Commits:
-  - CCXP-NNN `port(scope): ...` — N archivos / L líneas ✅|⚠|📦
+  - CCIP-NNN `(tipo): ...` — N archivos / L líneas ✅|⚠|📦
 - Origen: <hash>:<ruta>
-- Excepciones acumuladas: N / 6
-- Checks: format ☐ · typecheck ☐ · lint ☐ · test ☐ · build ☐
+- Excepciones acumuladas: N / 5
+- Checks: typecheck ☐ · lint ☐ · test ☐ · build ☐ · format ☐ (solo lunes, §0.7)
 - Smoke: <urls con 200>
 - Estado: Abierto / Aprobado / Mergeado
 - Novedades / bloqueos: ...
@@ -1265,14 +1383,16 @@ Esperado: un array JSON de provincias, igual que en `dev`.
 
 ## 6. Decisiones cerradas y riesgos
 
-**Cerradas:** documento en el fork · ≤15 líneas adaptadas con 6 excepciones · backend primero ·
-merge sin squash · base `origin/dev` · integrar `drodriguez-dev` · variables `SMTP_*` · push confirmado.
+**Cerradas:** documento en el fork · ≤15 líneas adaptadas con 5 excepciones · backend primero ·
+merge sin squash · ramas encadenadas `port/dia-NN` · variables `SMTP_*` ·
+formato solo los lunes (§0.7) · push confirmado.
 
 **Riesgos vigilados:**
 
-1. El rename `NUXT_SMTP_*` → `SMTP_*` cambia el `.env.example` del equipo: avisar en el PR D3.
+1. El D3 mueve SMTP a `.env`: avisar en el PR que el `.env` productivo debe crearse y que la
+   contraseña anterior se rota antes del despliegue.
 2. No portar `prettier.config.mjs` hasta el D6: Prettier quedaría roto.
 3. No cambiar `build`/`dev` a `--filter` hasta el D8: no habría paquetes que construir.
-4. Si el equipo fusiona `drodriguez-dev` en `dev` antes del D2, omitir el merge del paso 2.3.
+4. El D12 sin el paso 12.2 deja la API con la lógica vieja aunque los tests pasen.
 5. Las copias literales (`📦`) no consumen excepciones; las adaptaciones sí. No abusar de esta
    distinción: si se edita un archivo copiado, las líneas editadas se cuentan.
