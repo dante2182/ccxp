@@ -100,6 +100,10 @@ Cuerpo:
 Las 5 excepciones reales del plan: **D3** config SMTP, **D4** `env.ts` adaptado,
 **D6** `packages/config` adaptado, **D13** compose+Nginx, **D14** docs finales.
 
+**Numeración:** los IDs van de `CCIP-002` a `CCIP-049`, contiguos. `CCIP-006` pertenece al D3.
+Un commit viejo (`919504c`) de la rama descartada `drodriguez` usó ese mismo ID; quedó fuera
+del port y no se reutiliza para otra cosa.
+
 ### 0.6 Arranque y rollback de cada día
 
 Las ramas se encadenan: cada día parte de la rama del día anterior.
@@ -467,9 +471,9 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 - **3.4.1 Checks:** `pnpm typecheck`, `pnpm lint`. Sin Prettier: D3 es viernes (§0.7).
 - **3.4.2 Commits:**
   ```text
-  CCIP-007 (refactor): move SMTP config to env variables
-  CCIP-008 (fix): escape HTML in contact email
-  CCIP-009 (refactor): add centralized logger
+  CCIP-006 (refactor): move SMTP config to env variables
+  CCIP-007 (fix): escape HTML in contact email
+  CCIP-008 (refactor): add centralized logger
   ```
 
 ---
@@ -534,10 +538,10 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
   el D8 (§0.7).
 - **4.4.3 Commits:**
   ```text
-  CCIP-010 (chore): add validation and logging dependencies
-  CCIP-011 (chore): regenerate lockfile after dependencies
-  CCIP-012 (feat): validate env at startup (EXCEPTION)
-  CCIP-013 (feat): add restrictive CORS middleware
+  CCIP-009 (chore): add validation and logging dependencies
+  CCIP-010 (chore): regenerate lockfile after dependencies
+  CCIP-011 (feat): validate env at startup (EXCEPTION)
+  CCIP-012 (feat): add restrictive CORS middleware
   ```
 
 ---
@@ -614,7 +618,7 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
   pnpm dev
   curl http://localhost:3000/health
   ```
-- **5.4.2 Commits:** `CCIP-014` health, `CCIP-015` shutdown, `CCIP-016` test env.
+- **5.4.2 Commits:** `CCIP-013` health, `CCIP-014` shutdown, `CCIP-015` test env.
 
 ---
 
@@ -676,7 +680,7 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 #### Cierre del día
 
 - **6.5.1 Checks:** `pnpm install`, `pnpm typecheck`, `pnpm lint`. Sin Prettier: D6 es jueves (§0.7).
-- **6.5.2 Commits:** `CCIP-017` workspace, `CCIP-018` scripts, `CCIP-019`/`020` config, `CCIP-021` prettier.
+- **6.5.2 Commits:** `CCIP-016` workspace, `CCIP-017` scripts, `CCIP-018`/`019` config, `CCIP-020` prettier.
 
 ---
 
@@ -715,7 +719,7 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 
 #### Cierre del día
 
-- **7.4.1 Commits:** `CCIP-022` package, `CCIP-023` contact, `CCIP-024` ubigeo+problem, `CCIP-025` tests.
+- **7.4.1 Commits:** `CCIP-021` package, `CCIP-022` contact, `CCIP-023` ubigeo+problem, `CCIP-024` tests.
 
 ---
 
@@ -758,7 +762,7 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 - **8.1.4 Si falla:** algún destino ya existe; borrar el directorio vacío de destino y reintentar.
 - **8.1.5 Commit:**
   ```text
-  CCIP-026 (refactor): move app and public to apps/web (part 1)
+  CCIP-025 (refactor): move app and public to apps/web (part 1)
   ```
 
 #### Paso 8.2 — tanda B (7 renames, 0 líneas)
@@ -800,7 +804,7 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
   si se decide alinear versiones; hacerlo hoy rompe el lockfile y el alcance del día.
 - **8.2.4 Commit:**
   ```text
-  CCIP-027 (refactor): move config to apps/web
+  CCIP-026 (refactor): move config to apps/web
   ```
 
 #### Paso 8.3 — reactivar scripts (✅ 1 archivo / 3 líneas)
@@ -818,7 +822,7 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
   pnpm build
   curl http://localhost:3000/
   ```
-- **8.3.4 Commit:** `CCIP-028`.
+- **8.3.4 Commit:** `CCIP-027`.
 
 #### Cierre del día
 
@@ -904,8 +908,8 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 
 #### Cierre del día
 
-- **9.6.1 Commits:** `CCIP-029` nitro config, `CCIP-030` package, `CCIP-031` routes,
-  `CCIP-032` datos, `CCIP-033` proxy.
+- **9.6.1 Commits:** `CCIP-028` nitro config, `CCIP-029` package, `CCIP-030` routes,
+  `CCIP-031` datos, `CCIP-032` proxy.
 
 ---
 
@@ -972,9 +976,9 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 - **10.4.1 Checks:** `pnpm --filter @ccxp/api typecheck`, `pnpm test` (20 tests).
 - **10.4.2 Commits:**
   ```text
-  CCIP-034 (feat): add MailSender boundary and SMTP
-  CCIP-035 (feat): add contact service
-  CCIP-036 (refactor): unify email template
+  CCIP-033 (feat): add MailSender boundary and SMTP
+  CCIP-034 (feat): add contact service
+  CCIP-035 (refactor): unify email template
   ```
 - **10.4.3 PR:** `Port CCIP · Día 10` → `dev`, sin excepciones.
 
@@ -1044,9 +1048,9 @@ Esperado: un array JSON de provincias, igual que en `dev`.
 
 - **11.4.1 Commits:**
   ```text
-  CCIP-037 (feat): add ubigeo types and repository
-  CCIP-038 (feat): add ubigeo service
-  CCIP-039 (refactor): add thin controllers
+  CCIP-036 (feat): add ubigeo types and repository
+  CCIP-037 (feat): add ubigeo service
+  CCIP-038 (refactor): add thin controllers
   ```
 
 ---
@@ -1107,7 +1111,7 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   ```
 - **12.2.5 Si falla:** contar los `../` desde el archivo de ruta hasta `apps/api/src`; el error típico
   es un salto de menos.
-- **12.2.6 Commit:** entra con CCIP-040 junto al composition root: uno sin el otro no funciona.
+- **12.2.6 Commit:** entra con CCIP-039 junto al composition root: uno sin el otro no funciona.
 
 #### Paso 12.2 — tests (📦 2 archivos / 97 líneas)
 
@@ -1143,9 +1147,9 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   se añaden en D14; el total final debe ser 29, idéntico al fork.
 - **12.4.2 Commits:**
   ```text
-  CCIP-040 (feat): add composition root and wire routes
-  CCIP-041 (test): add contact and ubigeo service tests
-  CCIP-042 (feat): add observability and move config
+  CCIP-039 (feat): add composition root and wire routes
+  CCIP-040 (test): add contact and ubigeo service tests
+  CCIP-041 (feat): add observability and move config
   ```
 
 ---
@@ -1217,10 +1221,10 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   ```
 - **13.4.2 Commits:**
   ```text
-  CCIP-043 (build): add API Dockerfile
-  CCIP-044 (build): add web Dockerfile
-  CCIP-045 (build): add compose and Nginx (EXCEPTION)
-  CCIP-046 (docs): add dockerignore and deploy runbook
+  CCIP-042 (build): add API Dockerfile
+  CCIP-043 (build): add web Dockerfile
+  CCIP-044 (build): add compose and Nginx (EXCEPTION)
+  CCIP-045 (docs): add dockerignore and deploy runbook
   ```
   Si `pnpm format` produce cambios, se commitean aparte con el tipo `(format)`.
 - **13.4.3 PR:** incluir la excepción #4 y el estado del dominio (real o placeholder).
@@ -1340,10 +1344,10 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   ```
 - **14.4.6 Commits:**
   ```text
-  CCIP-047 (feat): generate sitemap and robots from public URL
-  CCIP-048 (feat): add semantic v1 API and tests
-  CCIP-049 (feat): add fork design showcase
-  CCIP-050 (docs): document architecture and operation (EXCEPTION)
+  CCIP-046 (feat): generate sitemap and robots from public URL
+  CCIP-047 (feat): add semantic v1 API and tests
+  CCIP-048 (feat): add fork design showcase
+  CCIP-049 (docs): document architecture and operation (EXCEPTION)
   ```
 
 ---
