@@ -176,7 +176,7 @@ esos 5 commits troceados.
 ### 1.3 Lo que NO existe en `dev` y sí se porta
 
 `.gitattributes`, `prettier.config.mjs`, `packages/*`, `apps/*`, `deploy/*`,
-validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO dinámico.
+validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pino`, Zod, `/api/v1`, SEO dinámico.
 
 ---
 
@@ -189,7 +189,7 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 | 1 | `.gitattributes` | `.gitattributes` | copiar | ✅ |
 | 2 | `.vscode/launch.json` | idem | cambiar `8080`→`3000` | ✅ |
 | 3 | `.prettierignore` | idem | reemplazar | ✅ |
-| 4 | `apps/api/src/shared/escape-html.ts` | `server/utils/escape-html.ts` | copiar | 📦 |
+| 4 | `escape-html` (npm) | `package.json` + `pnpm-lock.yaml` | instalar | ✅ |
 | 5 | `server/api/contacto.post.ts` | idem | usar `escapeHtml` | ✅ |
 | 6 | `apps/web/app/utils/logger.ts` | `server/utils/logger.ts` | copiar | 📦 |
 | 7 | `apps/api/src/config/env.ts` | `server/utils/env.ts` | copiar | ⚠ #2 (D4) |
@@ -414,28 +414,21 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 - **3.1.7 Aviso:** el `.env` local debe recrearse desde `.env.example` con la contraseña **rotada**;
   la anterior quedó expuesta y no se commitea nunca.
 
-#### Paso 3.2 — escape HTML (✅ 2 archivos / ~24 líneas adaptadas)
+#### Paso 3.2 — escape HTML con librería (✅ 3 archivos / ~10 líneas adaptadas)
 
 - **3.2.1 Explicación:** el handler interpola `body.*` directamente en el HTML. Un `<script>` en el
-  mensaje llega al correo. Se escapa cada valor antes de construir el template.
-- **3.2.2 Crear `DESTINO/server/utils/escape-html.ts` (📦 copia literal de ORIGEN):**
-  ```ts
-  const HTML_ENTITIES: Record<string, string> = {
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;',
-  }
-
-  /** Escapa caracteres que podrían inyectar HTML en el correo. */
-  export function escapeHtml(value: string): string {
-    return value.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character] ?? character)
-  }
+  mensaje llega al correo. El dueño del repositorio pidió no portar un util propio: se usa la
+  librería `escape-html` (la misma que usa Express), que escapa `& < > " '`.
+- **3.2.2 Instalar dependencias:**
+  ```powershell
+  pnpm add escape-html@1.0.3
+  pnpm add -D @types/escape-html@1.0.4
   ```
+  `package.json` y `pnpm-lock.yaml` entran en el mismo commit: la dependencia existe solo para este
+  fix y no se parte en un commit `(chore)` aparte.
 - **3.2.3 Editar `DESTINO/server/api/contacto.post.ts`:**
   ```diff
-  +import { escapeHtml } from '../utils/escape-html'
+  +import escapeHtml from 'escape-html'
   ...
   -      <p><b>Tipo:</b> ${body.tipo}</p>
   -      <p><b>Nombre:</b> ${body.nombres} ${body.apellidos}</p>
@@ -454,11 +447,17 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
   +      <p>${escapeHtml(body.departamento)} / ${escapeHtml(body.provincia)} / ${escapeHtml(body.distrito)}</p>
   +      <p>${escapeHtml(body.mensaje).replace(/\r?\n/g, '<br />')}</p>
   ```
+  Sin archivo propio en `server/utils/`: la librería se importa directo.
 - **3.2.4 Esperado:** el correo sigue viéndose igual; los caracteres peligrosos salen como entidades.
-- **3.2.5 Verificación:** enviar un payload de prueba con `mensaje: "<script>alert(1)</script>"`
-  y revisar el HTML generado (o el test del D10).
-- **3.2.6 Si falla:** comprobar que los valores sean `string`; `empresa` puede llegar `undefined` y el
-  `|| '-'` ya lo cubre.
+- **3.2.5 Verificación:**
+  ```powershell
+  git grep -n "from 'escape-html'" server/api/contacto.post.ts
+  ```
+  Enviar un payload de prueba con `mensaje: "<script>alert(1)</script>"` y revisar el HTML generado
+  (o el test del D10).
+- **3.2.6 Si falla:** si TypeScript no resuelve el default import, comprobar que
+  `@types/escape-html` esté en `devDependencies`; `esModuleInterop` ya es `true` en
+  `.nuxt/tsconfig.*`. `empresa` puede llegar `undefined` y el `|| '-'` ya lo cubre.
 
 #### Paso 3.3 — logger (📦 1 archivo / 10 líneas)
 
@@ -472,7 +471,7 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 - **3.4.2 Commits:**
   ```text
   CCIP-006 (refactor): move SMTP config to env variables
-  CCIP-007 (fix): escape HTML in contact email
+  CCIP-007 (fix): escape HTML with escape-html library
   CCIP-008 (refactor): add centralized logger
   ```
 
@@ -958,18 +957,25 @@ validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO di
 - **10.2.5 Si falla:** si no resuelve, ejecutar `pnpm install` desde la raíz y revisar que
   `packages/contracts/package.json` tenga `"name": "@ccxp/contracts"`.
 
-#### Paso 10.3 — plantilla (📦 1 archivo + 1 borrado)
+#### Paso 10.3 — plantilla (📦 1 archivo / 1 import adaptado)
 
 - **10.3.1 Explicación:** la plantilla del fork usa `escapeHtml` y sustituye al HTML inline que hoy
   vive en la ruta de contacto. Se copia ahora; la ruta antigua se reemplaza en D12 cuando las rutas
-  se cableen al container, y el HTML inline desaparece con ella.
+  se cableen al container, y el HTML inline desaparece con ella. El fork importa un
+  `shared/escape-html.ts` que ya no existe: desde D3 se usa la librería `escape-html`.
 - **10.3.2 Comando:**
   ```powershell
   Copy-Item 'C:\Users\dante\work\ccxp\apps\api\src\modules\contact\email-template.ts' 'apps\api\src\modules\contact\email-template.ts'
   ```
-- **10.3.3 Esperado:** 1 archivo nuevo, 0 líneas adaptadas.
-- **10.3.4 Verificación:** `git grep -n "escapeHtml" apps/api/src/modules/contact`.
-- **10.3.5 Si falla:** comprobar que D3 copió `server/utils/escape-html.ts`; la plantilla lo importa.
+  Y en el archivo copiado, adaptar 1 import:
+  ```diff
+  -import { escapeHtml } from '../../shared/escape-html'
+  +import escapeHtml from 'escape-html'
+  ```
+- **10.3.3 Esperado:** 1 archivo nuevo, 1 línea adaptada.
+- **10.3.4 Verificación:** `git grep -n "from 'escape-html'" apps/api/src/modules/contact`.
+- **10.3.5 Si falla:** la dependencia se instaló en D3; revisar que `escape-html` siga en el
+  `package.json` que corresponda al workspace.
 
 #### Cierre del día
 
