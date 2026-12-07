@@ -60,6 +60,11 @@ Símbolos: `✅` cumple la regla · `⚠` excepción documentada · `📦` copia
 7. Después de abrir el PR, **no force-push**: los ajustes de review son commits nuevos.
 8. Antes de pedir review: `typecheck`, `lint`, `test`, `build`. `pnpm format` y `pnpm format:check`
    solo se ejecutan en lunes (§0.7).
+9. **Nada se descarta en silencio.** Lo que no se implemente en el día (desviación, observación
+   menor, deuda de formato, verificación pendiente o decisión operativa) se registra en §7 como
+   `DIF-NNN` y se implementa al cierre (D14 o Fase 4), salvo que sea bloqueante. Las observaciones
+   externas que no estén en este runbook no se implementan en el día: se anotan en §7 para
+   evaluarlas al cierre.
 
 ### 0.4 Plantillas
 
@@ -100,13 +105,9 @@ Cuerpo:
 Las 5 excepciones reales del plan: **D3** (#1 config SMTP, #2 `env.ts` validado),
 **D6** `packages/config` adaptado, **D13** compose+Nginx, **D14** docs finales.
 
-<<<<<<< HEAD
 **Numeración:** los IDs van de `CCIP-002` a `CCIP-049`, contiguos. `CCIP-006` a `CCIP-009`
 pertenecen al D3; al mover la validación de entorno desde el D4, ambos días conservan el mismo
 total de commits y ningún ID posterior se desplaza.
-=======
-**Numeración:** los IDs van de `CCIP-002` a `CCIP-049`, contiguos. `CCIP-006` pertenece al D3.
->>>>>>> adc9428673d71e7fd1bef4dc125cadadaa5bea06
 Un commit viejo (`919504c`) de la rama descartada `drodriguez` usó ese mismo ID; quedó fuera
 del port y no se reutiliza para otra cosa.
 
@@ -527,10 +528,7 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
   CCIP-006 (refactor): move SMTP config to env variables
   CCIP-007 (fix): escape HTML with escape-html library
   CCIP-008 (refactor): add centralized logger
-<<<<<<< HEAD
   CCIP-009 (feat): validate env at startup
-=======
->>>>>>> adc9428673d71e7fd1bef4dc125cadadaa5bea06
   ```
 - **3.5.3 Excepciones:** 2 / 5 usadas en este día (#1 SMTP y #2 entorno validado).
 
@@ -578,16 +576,9 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
   el D8 (§0.7).
 - **4.4.3 Commits:**
   ```text
-<<<<<<< HEAD
   CCIP-010 (chore): add logging dependencies
   CCIP-011 (chore): add test runner
   CCIP-012 (chore): regenerate lockfile
-=======
-  CCIP-009 (chore): add validation and logging dependencies
-  CCIP-010 (chore): regenerate lockfile after dependencies
-  CCIP-011 (feat): validate env at startup (EXCEPTION)
-  CCIP-012 (feat): add restrictive CORS middleware
->>>>>>> adc9428673d71e7fd1bef4dc125cadadaa5bea06
   ```
 
 ---
@@ -1458,3 +1449,208 @@ formato solo los lunes (§0.7) · push confirmado.
 4. El D12 sin el paso 12.2 deja la API con la lógica vieja aunque los tests pasen.
 5. Las copias literales (`📦`) no consumen excepciones; las adaptaciones sí. No abusar de esta
    distinción: si se edita un archivo copiado, las líneas editadas se cuentan.
+
+---
+
+## 7. Diferidos por día — desviaciones y observaciones menores
+
+> **Qué registra esta sección.** Todo lo que se detecta al revisar un día y **no se corrige en el
+> momento**: desviaciones de proceso, adaptaciones que se salieron del guion, deuda de formato,
+> verificaciones que faltan y decisiones operativas que dependen de un día posterior. La idea es
+> **no perderlas** y **implementarlas al final** (D14 o Fase 4), no dejar que se diluyan en la
+> conversación o se redescubran tarde.
+>
+> **Qué NO va aquí.** Un fallo que rompe `typecheck`, `lint`, `test` o `build`, o que deja una ruta
+> sin responder. Eso es **bloqueante** y se corrige el mismo día, aunque consuma excepción (§0.3 y
+> §0.5). Un diferido no es una excusa para cerrar un día roto.
+>
+> **Regla de cierre.** Si algo no se implementa en el día, no se descarta ni se olvida: se
+> registra aquí como `DIF-NNN`. Esta sección es el único destino de los diferidos hasta que se
+> implementen en D14 o en la Fase 4.
+
+### 7.1 Cómo se usa (rutina de cierre)
+
+1. Al cerrar cada día, comparar el diff real contra el runbook y añadir una fila a §7.2 por cada
+   desviación u observación.
+2. Asignar `DIF-NNN` correlativo; nunca reutilizar un ID.
+3. Marcar `bloqueante` solo si impide mergear; el resto va a `alta`, `media` o `baja`.
+4. Anotar la **ventana** en la que se puede implementar sin violar §0.7 (formato solo lunes) ni
+   adelantar trabajo de otro día.
+5. En D14, recorrer §7.3 y cerrar cada ítem con su commit/tipo; actualizar §7.2 a `cerrado`.
+6. Si un diferido cambia de alcance, se edita la fila y se anota el motivo; no se borra.
+
+### 7.2 Registro actual (revisión D1–D3)
+
+| ID | Día / ref | Desviación u observación | Tipo | Prioridad | Ventana | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| DIF-001 | D1–D3 (`CCIP-002`…`CCIP-009`) | Los cuerpos de commit no llevan `Origen: <hash>:<ruta>` ni el marcador `⚠ EXCEPCIÓN` que pide §0.4. | proceso | media | D4+ (commits nuevos) y anexo en D14 | abierto |
+| DIF-002 | D1–D3 (PR #4, #5, #6) | Títulos de PR `Port/dia 01/02` en vez de `Port CCIP · Día NN`; #6 probablemente repite el patrón. | proceso | baja | PR #6 (editable) y #7+ | abierto |
+| DIF-003 | D3 (`CCIP-009`) | `server/utils/env.ts` quitó `PORT` y `NITRO_SHUTDOWN_TIMEOUT`, además de lo previsto (`MAIL_FROM`, `CORS_ORIGINS`, `getAllowedOrigins`). No se usan en el fork, pero el plan decía “el resto queda igual”. | código | alta | D9/D12 | abierto |
+| DIF-004 | D3 (PR #6) | No se ejecutaron/verificaron `typecheck`, `lint` y `build` sobre `port/dia-03`; el PR #6 es la base de D4+. | proceso | **bloqueante** | antes de mergear #6 | abierto |
+| DIF-005 | D3 (`CCIP-006` → `CCIP-009`) | `.env.example` se creó con `MAIL_FROM`/`CORS_ORIGINS` y se corrigió en `CCIP-009`; el estado final es correcto. | código | baja | ya corregido | cerrado |
+| DIF-006 | D3 (`CCIP-006`, `CCIP-007`) | `contacto.post.ts` usa indentación de 4 espacios; el Prettier centralizado (2) llega en D6 y se aplica en D8. | formato | media | D8 (`pnpm format`) | abierto |
+| DIF-007 | Documento | `proyectos.md` tenía marcadores de conflicto en §0.5, §3.2 y §4.4 (`<<<<<<<`, `=======`, `>>>>>>>`); resueltos antes de subir el runbook. | docs | alta | resuelto | cerrado |
+| DIF-008 | D3 (riesgo §6.1) | `.env` productivo sin crear y app password SMTP sin rotar; sigue expuesta en el historial del fork. | deploy | alta | D13/D14 | abierto |
+| DIF-009 | D3 (PR #6) | El cuerpo del PR debe declarar ítems, commits, excepciones 2/5, checks y evidencia; no es verificable con la cuenta `adab-code`. | proceso | media | PR #6 | abierto |
+
+### 7.3 Detalle, justificación y caso de uso
+
+#### DIF-001 — Trazabilidad en los cuerpos de commit
+
+- **Qué pasó:** los ocho commits de D1–D3 tienen asunto correcto pero cuerpo vacío. §0.4 pide
+  `Origen: <hash>:<ruta>` y, cuando aplica, `⚠ EXCEPCIÓN: ...`.
+- **Por qué se difiere:** D1 y D2 ya están mergeados; reescribir historia para añadir el cuerpo
+  rompería los PR y el acuerdo de “merge sin squash”. En D3 todavía se podría, pero no es
+  bloqueante.
+- **Cómo ayuda después / caso de uso:** permite responder “¿de qué archivo del fork salió esta
+  línea?” sin abrir el fork. Es la base para actualizar el port cuando el fork cambie y para que el
+  otro equipo audite qué se copió, qué se adaptó y qué se dejó fuera.
+- **Implementación:** (a) en `CCIP-010` en adelante, incluir siempre `Origen:`; (b) en D14, crear
+  `docs/trazabilidad-port.md` con una tabla `CCIP-NNN → commit → ORIGEN hash:ruta`; (c) no
+  reescribir los commits ya mergeados.
+- **Cierre:** tabla 002–049 completa y ningún commit nuevo sin `Origen:`.
+
+#### DIF-002 — Formato de los títulos de PR
+
+- **Qué pasó:** los merge commits de #4 y #5 muestran `Port/dia 01` y `Port/dia 02`; la plantilla
+  §0.4 pide `Port CCIP · Día NN`.
+- **Por qué se difiere:** no afecta código ni checks; renombrar PRs mergeados no cambia la historia.
+- **Cómo ayuda después / caso de uso:** el listado de PRs queda legible y filtrable por “Día NN”,
+  coincide con el registro §4 y sirve como acta para el traspaso. Con decenas de PRs, un título
+  inconsistente hace difícil saber qué día está cerrado.
+- **Implementación:** renombrar el PR #6 a `Port CCIP · Día 03` antes de mergear; usar la plantilla
+  en #7 en adelante. No hace falta tocar commits.
+- **Cierre:** PRs abiertos y futuros con el formato `Port CCIP · Día NN`.
+
+#### DIF-003 — `PORT` y `NITRO_SHUTDOWN_TIMEOUT` fuera de `env.ts`
+
+- **Qué pasó:** el `env.ts` de D3 copió la estructura del fork pero eliminó también `PORT` y
+  `NITRO_SHUTDOWN_TIMEOUT`. Verifiqué que `env.PORT` no se referencia en ningún archivo del fork y
+  que `NITRO_SHUTDOWN_TIMEOUT` solo se declara; por eso D3 no se rompe.
+- **Por qué se difiere:** su utilidad real aparece cuando `env.ts` se mueva a `apps/api` (D12) y se
+  despliegue con Compose (D13). Reincorporarlos hoy sería adelantar trabajo de otro día.
+- **Cómo ayuda después / caso de uso:** `PORT` documenta y valida el puerto de la API (3001) sin
+  depender solo de `NITRO_PORT`/CLI; `NITRO_SHUTDOWN_TIMEOUT` acota el cierre ordenado del
+  transporter SMTP y los hooks de Nitro en contenedores. Sin ellos, un cambio de entorno puede
+  arrancar en el puerto equivocado o cortar el shutdown antes de terminar.
+- **Implementación:** en D9/D12, decidir si se reincorporan. Si sí: `git mv`, añadir las 2 claves,
+  actualizar `.env.example` y verificar `pnpm --filter @ccxp/api build` + arranque en 3001.
+- **Cierre:** decisión registrada en el PR de D12 (“reincorporado” o “descartado porque …”).
+
+#### DIF-004 — Checks de D3 sin verificar (bloqueante)
+
+- **Qué pasó:** no había `node_modules` en el clon y la cuenta `gh` activa (`adab-code`) no tiene
+  acceso al repo, así que no se pudieron leer CI ni el cuerpo del PR #6.
+- **Por qué se difiere:** es el único bloqueante de la lista; no debe mergearse #6 sin esto.
+- **Cómo ayuda después / caso de uso:** evita arrastrar a D4+ un error de tipos por `escape-html`,
+  Zod o `@t3-oss/env-core`, o un plugin de Nitro que falla en `build`. También valida que
+  `getSmtpConfig()` siga arrancando sin credenciales, que es el contrato de D3.
+- **Implementación:** en un worktree limpio de `port/dia-03`:
+  ```powershell
+  pnpm install --frozen-lockfile
+  pnpm typecheck
+  pnpm lint
+  pnpm build
+  ```
+  Alternativa: leer `statusCheckRollup` del PR #6 con la cuenta `aalfaroCcip`.
+- **Cierre:** los tres checks en verde y la evidencia pegada en el PR #6.
+
+#### DIF-005 — `.env.example` intermedio (cerrado, sin acción)
+
+- **Qué pasó:** `CCIP-006` creó un `.env.example` de 9 líneas con `MAIL_FROM` y `CORS_ORIGINS`;
+  `CCIP-009` lo dejó en las 8 líneas correctas de §3.1.2.
+- **Por qué se registra:** para que nadie lo “corrija” de vuelta a la versión vieja.
+- **Caso de uso:** deja constancia de que el estado final es el del runbook y evita reabrir el
+  debate en review.
+- **Cierre:** ya está; no consume excepción ni requiere commit.
+
+#### DIF-006 — Indentación de `contacto.post.ts`
+
+- **Qué pasó:** el handler quedó con 4 espacios, mientras el Prettier centralizado usa 2.
+- **Por qué se difiere:** §0.7 prohíbe ejecutar Prettier fuera de lunes; D6 recién centraliza la
+  config y D8 es el primer formateo real.
+- **Cómo ayuda después / caso de uso:** homogeneiza el workspace y evita que cada PR posterior
+  arrastre líneas reformateadas (ruido que esconde cambios reales en el diff).
+- **Implementación:** en D8, `pnpm format` y después `pnpm format:check`; commit `(format)` que no
+  consume excepción ni cuenta contra el límite de líneas (§0.5 y §0.7).
+- **Cierre:** `format:check` sin avisos y `git diff` del commit solo con cambios de formato.
+
+#### DIF-007 — Marcadores de conflicto en este runbook
+
+- **Qué pasó:** el documento tenía bloques `<<<<<<<` / `=======` / `>>>>>>>` en §0.5
+  (líneas ~103–109), §3.2 (líneas ~530–533) y §4.4 (líneas ~581–590).
+- **Por qué se difirió:** es documentación; no bloqueaba código, pero podía confundir el arranque
+  de D4 y hacer que alguien ejecutara la numeración vieja.
+- **Cómo ayuda después / caso de uso:** un runbook sin ambigüedad evita errores de numeración,
+  permite que el equipo lo lea sin interpretar y deja una sola secuencia `CCIP-002`…`CCIP-049`.
+- **Implementación (hecha):** se conservó el lado `HEAD` (el que siguió el remoto: `CCIP-006` a
+  `CCIP-009` en D3) y se borraron los tres marcadores.
+- **Cierre (verificado):** `Select-String -Pattern '^(<<<<<<<|=======|>>>>>>>)'` sin resultados y
+  una sola numeración en todo el archivo.
+
+#### DIF-008 — Entorno y credenciales de producción
+
+- **Qué pasó:** el `.env` productivo no existe y la app password SMTP anterior sigue expuesta en
+  el historial del primer commit del fork (§6.1).
+- **Por qué se difiere:** no hay VPS ni dominio confirmado hasta D13; rotar la contraseña antes no
+  cambia el despliegue.
+- **Cómo ayuda después / caso de uso:** sin esto, D13 no puede levantar `docker compose` con envío
+  real; la rotación elimina una credencial comprometida y evita que el primer despliegue herede un
+  secreto público.
+- **Implementación:** en D13/D14, crear `.env` desde `.env.example`, rotar la app password en
+  Google, cargar el secreto solo en el VPS y probar un envío real.
+- **Cierre:** envío de prueba OK, `git check-ignore .env` imprime `.env` y
+  `git log --all -S '<password>'` no encuentra la credencial nueva.
+
+#### DIF-009 — Evidencia y excepciones en el cuerpo del PR #6
+
+- **Qué pasó:** la plantilla §0.4 pide ítems, commits, excepciones usadas (2/5), checks y
+  evidencia. Con `adab-code` no se puede leer el cuerpo del PR.
+- **Por qué se difiere:** es acceso, no código; se completa sin tocar la rama.
+- **Cómo ayuda después / caso de uso:** el revisor entiende el alcance y el presupuesto de
+  excepciones sin abrir el diff; además deja el acta que alimenta el registro §4.
+- **Implementación:** con `aalfaroCcip`, completar el cuerpo del PR #6 con los cinco bloques de la
+  plantilla y enlazar el registro del día. No requiere commits nuevos.
+- **Cierre:** cuerpo del PR #6 con ítems, commits, “Excepciones usadas: 2 / 5”, checks y evidencia.
+
+### 7.4 Ventana de implementación (resumen)
+
+| Ventana | Diferidos | Acción |
+| --- | --- | --- |
+| Antes de mergear #6 | DIF-004, DIF-002, DIF-009 | Checks en verde, título `Port CCIP · Día 03` y cuerpo completo. |
+| Antes de D4 | DIF-007 | Resolver los marcadores de conflicto del runbook. |
+| D4 en adelante | DIF-001 | Incluir `Origen:` en cada commit nuevo. |
+| D8 | DIF-006 | `pnpm format` + `pnpm format:check`. |
+| D9/D12 | DIF-003 | Decidir y, si aplica, reincorporar `PORT`/`NITRO_SHUTDOWN_TIMEOUT`. |
+| D13/D14 | DIF-008 | `.env` productivo y rotación de la app password. |
+| D14/Fase 4 | DIF-001 | Anexo `docs/trazabilidad-port.md` con la tabla 002–049. |
+
+### 7.5 Plantilla para nuevas entradas
+
+```markdown
+#### DIF-NNN — <título corto>
+
+- **Qué pasó:** <hecho verificable, con día/commit/PR>.
+- **Por qué se difiere:** <no es bloqueante | §0.7 | depende de DNN | acceso>.
+- **Cómo ayuda después / caso de uso:** <qué se gana al implementarlo>.
+- **Implementación:** <comando, archivo o commit previsto>.
+- **Cierre:** <verificación concreta>.
+```
+
+Y en la tabla §7.2:
+
+```markdown
+| DIF-NNN | DNN (`CCIP-NNN`) | <desviación> | <tipo> | <prioridad> | <ventana> | abierto |
+```
+
+### 7.6 Checklist de cierre (D14)
+
+- [ ] DIF-001: tabla de trazabilidad 002–049 completa.
+- [ ] DIF-002: PRs con el título de la plantilla.
+- [ ] DIF-003: decisión sobre `PORT`/`NITRO_SHUTDOWN_TIMEOUT` registrada.
+- [ ] DIF-004: `typecheck`, `lint` y `build` en verde.
+- [ ] DIF-005: sin acción (cerrado).
+- [ ] DIF-006: `format:check` sin avisos.
+- [ ] DIF-007: sin marcadores de conflicto en el runbook.
+- [ ] DIF-008: `.env` productivo y password rotada.
+- [ ] DIF-009: cuerpo del PR #6 completo.
