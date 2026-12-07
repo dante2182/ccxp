@@ -11,17 +11,17 @@
 
 ### 0.1 Glosario mínimo
 
-| Término | Explicación |
-| --- | --- |
-| `ORIGEN` | `C:\Users\dante\work\ccxp` (nuestro fork; aquí está todo lo que queremos llevar). |
-| `DESTINO` | `C:\Users\dante\work\ccip-website` (proyecto del otro equipo; aquí se aplica el port). |
-| `port/dia-NN` | Rama del día NN. Se crea encadenada de `port/dia-NN-1`, no de `dev`. |
-| `git mv` | Mueve/renombra un archivo **y lo registra en Git**. No equivale a `Move-Item` + `git add`. |
-| `--ff-only` | Actualiza la rama solo si puede hacerlo sin merge; evita merge commits accidentales. |
-| `pnpm -r` | Ejecuta el script en todos los paquetes del workspace (`apps/*`, `packages/*`). |
-| `pnpm --filter @ccxp/api` | Ejecuta el script solo en ese paquete. |
-| Nitro | El servidor que usa Nuxt. Las rutas `.get.ts` / `.post.ts` definen el método HTTP. |
-| `📦 traslado` | Copiar un archivo sin editarlo: cuenta como 1 archivo y 0 líneas (§0.5). |
+| Término                   | Explicación                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------ |
+| `ORIGEN`                  | `C:\Users\dante\work\ccxp` (nuestro fork; aquí está todo lo que queremos llevar).          |
+| `DESTINO`                 | `C:\Users\dante\work\ccip-website` (proyecto del otro equipo; aquí se aplica el port).     |
+| `port/dia-NN`             | Rama del día NN. Se crea encadenada de `port/dia-NN-1`, no de `dev`.                       |
+| `git mv`                  | Mueve/renombra un archivo **y lo registra en Git**. No equivale a `Move-Item` + `git add`. |
+| `--ff-only`               | Actualiza la rama solo si puede hacerlo sin merge; evita merge commits accidentales.       |
+| `pnpm -r`                 | Ejecuta el script en todos los paquetes del workspace (`apps/*`, `packages/*`).            |
+| `pnpm --filter @ccxp/api` | Ejecuta el script solo en ese paquete.                                                     |
+| Nitro                     | El servidor que usa Nuxt. Las rutas `.get.ts` / `.post.ts` definen el método HTTP.         |
+| `📦 traslado`             | Copiar un archivo sin editarlo: cuenta como 1 archivo y 0 líneas (§0.5).                   |
 
 ### 0.2 Convenciones de escritura
 
@@ -60,11 +60,6 @@ Símbolos: `✅` cumple la regla · `⚠` excepción documentada · `📦` copia
 7. Después de abrir el PR, **no force-push**: los ajustes de review son commits nuevos.
 8. Antes de pedir review: `typecheck`, `lint`, `test`, `build`. `pnpm format` y `pnpm format:check`
    solo se ejecutan en lunes (§0.7).
-9. **Nada se descarta en silencio.** Lo que no se implemente en el día (desviación, observación
-   menor, deuda de formato, verificación pendiente o decisión operativa) se registra en §7 como
-   `DIF-NNN` y se implementa al cierre (D14 o Fase 4), salvo que sea bloqueante. Las observaciones
-   externas que no estén en este runbook no se implementan en el día: se anotan en §7 para
-   evaluarlas al cierre.
 
 ### 0.4 Plantillas
 
@@ -102,14 +97,8 @@ Cuerpo:
   variables, dominios, constantes).
 - **⚠ Excepción:** adaptación extensa que supera 15 líneas. Presupuesto cerrado: 5.
 
-Las 5 excepciones reales del plan: **D3** (#1 config SMTP, #2 `env.ts` validado),
+Las 5 excepciones reales del plan: **D3** config SMTP y `env.ts` validado,
 **D6** `packages/config` adaptado, **D13** compose+Nginx, **D14** docs finales.
-
-**Numeración:** los IDs van de `CCIP-002` a `CCIP-049`, contiguos. `CCIP-006` a `CCIP-009`
-pertenecen al D3; al mover la validación de entorno desde el D4, ambos días conservan el mismo
-total de commits y ningún ID posterior se desplaza.
-Un commit viejo (`919504c`) de la rama descartada `drodriguez` usó ese mismo ID; quedó fuera
-del port y no se reutiliza para otra cosa.
 
 ### 0.6 Arranque y rollback de cada día
 
@@ -137,15 +126,15 @@ git revert <sha>
 `pnpm format` y `pnpm format:check` se ejecutan **únicamente en lunes**. Ningún otro día invoca
 Prettier, ni siquiera en el cierre del día.
 
-| Día | Fecha | Formato |
-| --- | --- | --- |
-| D1–D3 | mié 2 – vie 4 dic | no |
-| D4 | lun 7 dic | no aplica: la config de Prettier cambia el D6 |
-| D5–D7 | mié 9 – vie 11 dic | no |
-| D8 | lun 14 dic | sí: `pnpm format` y después `pnpm format:check` |
-| D9–D12 | mar 15 – vie 18 dic | no |
-| D13 | lun 21 dic | sí: `pnpm format` y después `pnpm format:check` |
-| D14 | mar 22 dic | no: el cierre no ejecuta Prettier |
+| Día    | Fecha               | Formato                                         |
+| ------ | ------------------- | ----------------------------------------------- |
+| D1–D3  | mié 2 – vie 4 dic   | no                                              |
+| D4     | lun 7 dic           | no aplica: la config de Prettier cambia el D6   |
+| D5–D7  | mié 9 – vie 11 dic  | no                                              |
+| D8     | lun 14 dic          | sí: `pnpm format` y después `pnpm format:check` |
+| D9–D12 | mar 15 – vie 18 dic | no                                              |
+| D13    | lun 21 dic          | sí: `pnpm format` y después `pnpm format:check` |
+| D14    | mar 22 dic          | no: el cierre no ejecuta Prettier               |
 
 Reglas:
 
@@ -163,12 +152,12 @@ Reglas:
 
 ### 1.1 Mapa de referencias
 
-| Ref | Repo | Estado | Uso |
-| --- | --- | --- | --- |
-| `main` = `dd28ab9` | DESTINO | 24 ene, npm, sin tooling | **No se usa**. |
-| `dev` = `a365442` | DESTINO | 30 nov, pnpm + ESLint/Prettier | Origen de `port/dia-01`. |
-| `port/dia-01` = `76df258` | DESTINO | CCIP-002 + CCIP-003 | Base de `port/dia-02`. |
-| `main` = `d3f6f36` | ORIGEN | Fork con este runbook pushado | Fuente de copias. |
+| Ref                       | Repo    | Estado                         | Uso                      |
+| ------------------------- | ------- | ------------------------------ | ------------------------ |
+| `main` = `dd28ab9`        | DESTINO | 24 ene, npm, sin tooling       | **No se usa**.           |
+| `dev` = `a365442`         | DESTINO | 30 nov, pnpm + ESLint/Prettier | Origen de `port/dia-01`. |
+| `port/dia-01` = `76df258` | DESTINO | CCIP-002 + CCIP-003            | Base de `port/dia-02`.   |
+| `main` = `d3f6f36`        | ORIGEN  | Fork con este runbook pushado  | Fuente de copias.        |
 
 **Dato clave:** el árbol del primer commit del fork (`8f3b0ee`, tree `0dd4002…`) es idéntico al de
 `origin/dev@676411b`. El fork es, literalmente, `dev` + 5 commits propios. Portar es re-aplicar
@@ -183,7 +172,7 @@ esos 5 commits troceados.
 ### 1.3 Lo que NO existe en `dev` y sí se porta
 
 `.gitattributes`, `prettier.config.mjs`, `packages/*`, `apps/*`, `deploy/*`,
-validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pino`, Zod, `/api/v1`, SEO dinámico.
+validación de entorno, `escape-html`, `/health`, `pino`, Zod, `/api/v1`, SEO dinámico.
 
 ---
 
@@ -191,31 +180,32 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
 
 > Las filas que dicen "copiar" se contabilizan como `📦` según §0.5, aunque en la columna "Tipo" diga `⚠`.
 
-| # | ORIGEN | DESTINO | Acción | Tipo |
-| --- | --- | --- | --- | --- |
-| 1 | `.gitattributes` | `.gitattributes` | copiar | ✅ |
-| 2 | `.vscode/launch.json` | idem | cambiar `8080`→`3000` | ✅ |
-| 3 | `.prettierignore` | idem | reemplazar | ✅ |
-| 4 | `escape-html` (npm) | `package.json` + `pnpm-lock.yaml` | instalar | ✅ |
-| 5 | `server/api/contacto.post.ts` | idem | usar `escapeHtml` | ✅ |
-| 6 | `apps/web/app/utils/logger.ts` | `server/utils/logger.ts` | copiar | 📦 |
-| 7 | `apps/api/src/config/env.ts` | `server/utils/env.ts` | adaptar (sin `MAIL_FROM`/CORS) + validar al arranque | ⚠ #2 (D3) |
-| 8 | `apps/api/routes/health.ts` | `server/api/health.ts` | copiar + 1 import | ✅ |
-| 9 | `apps/api/src/config/version.ts` | `server/utils/version.ts` | copiar | 📦 |
-| 10 | `pnpm-workspace.yaml` | idem | añadir `packages:` | ✅ |
-| 11 | `package.json` root | idem | scripts | ✅ |
-| 12 | `packages/config/**` (6 archivos) | idem | copiar en 2 commits | ⚠ #3 (D6) |
-| 13 | `packages/contracts/src/*` (8 archivos) | idem | copiar en 4 commits | 📦 |
-| 14 | `app/**`, `public/**`, configs | `apps/web/**` | `git mv` en 2 tandas | 📦 |
-| 15 | `server/api/**` | `apps/api/routes/api/**` | `git mv` | 📦 |
-| 16 | `app/data/ubigeo-peru.json` | `apps/api/src/modules/ubigeo/data/` | `git mv` | 📦 |
-| 17 | módulos `contact` / `ubigeo` | `apps/api/src/modules/**` | copiar | 📦 |
-| 18 | `apps/api/routes/api/**` (fork) | idem | re-export desde container | ✅ |
-| 19 | `container.ts`, `observability.ts`, tests | `apps/api/src/**`, `plugins/**` | copiar | 📦 |
-| 20 | Dockerfiles, `deploy/**` | idem | copiar | ⚠ #4 (D13) |
-| 21 | sitemap/robots, `/api/v1` | `apps/web/server`, `apps/api/routes` | copiar | 📦 |
-| 22 | `BaseReveal`, `BrandLogo`, `tokens.css`, `tokens.scss` | `apps/web/app/**` | copiar (muestra visual) | 📦 |
-| 23 | README final + tag | DESTINO | adaptar | ⚠ #5 (D14) |
+| #   | ORIGEN                                                 | DESTINO                              | Acción                    | Tipo       |
+| --- | ------------------------------------------------------ | ------------------------------------ | ------------------------- | ---------- |
+| 1   | `.gitattributes`                                       | `.gitattributes`                     | copiar                    | ✅         |
+| 2   | `.vscode/launch.json`                                  | idem                                 | cambiar `8080`→`3000`     | ✅         |
+| 3   | `.prettierignore`                                      | idem                                 | reemplazar                | ✅         |
+| 4   | `escape-html` (paquete npm)                            | `package.json`                       | añadir dependencia        | ✅         |
+| 5   | `server/api/contacto.post.ts`                          | idem                                 | usar `escapeHtml`         | ✅         |
+| 6   | `apps/web/app/utils/logger.ts`                         | `server/utils/logger.ts`             | copiar                    | 📦         |
+| 7   | `apps/api/src/config/env.ts`                           | `server/utils/env.ts`                | copiar                    | ⚠ #2 (D3)  |
+| 8   | `apps/api/middleware/cors.ts`                          | —                                    | no se porta: mismo origen | —          |
+| 9   | `apps/api/routes/health.ts`                            | `server/api/health.ts`               | copiar + 1 import         | ✅         |
+| 10  | `apps/api/src/config/version.ts`                       | `server/utils/version.ts`            | copiar                    | 📦         |
+| 11  | `pnpm-workspace.yaml`                                  | idem                                 | añadir `packages:`        | ✅         |
+| 12  | `package.json` root                                    | idem                                 | scripts                   | ✅         |
+| 13  | `packages/config/**` (6 archivos)                      | idem                                 | copiar en 2 commits       | ⚠ #3 (D6)  |
+| 14  | `packages/contracts/src/*` (8 archivos)                | idem                                 | copiar en 4 commits       | 📦         |
+| 15  | `app/**`, `public/**`, configs                         | `apps/web/**`                        | `git mv` en 2 tandas      | 📦         |
+| 16  | `server/api/**`                                        | `apps/api/routes/api/**`             | `git mv`                  | 📦         |
+| 17  | `app/data/ubigeo-peru.json`                            | `apps/api/src/modules/ubigeo/data/`  | `git mv`                  | 📦         |
+| 18  | módulos `contact` / `ubigeo`                           | `apps/api/src/modules/**`            | copiar                    | 📦         |
+| 19  | `apps/api/routes/api/**` (fork)                        | idem                                 | re-export desde container | ✅         |
+| 20  | `container.ts`, `observability.ts`, tests              | `apps/api/src/**`, `plugins/**`      | copiar                    | 📦         |
+| 21  | Dockerfiles, `deploy/**`                               | idem                                 | copiar                    | ⚠ #4 (D13) |
+| 22  | sitemap/robots, `/api/v1`                              | `apps/web/server`, `apps/api/routes` | copiar                    | 📦         |
+| 23  | `BaseReveal`, `BrandLogo`, `tokens.css`, `tokens.scss` | `apps/web/app/**`                    | copiar (muestra visual)   | 📦         |
+| 24  | README final + tag                                     | DESTINO                              | adaptar                   | ⚠ #5 (D14) |
 
 ---
 
@@ -371,28 +361,32 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
 
 ---
 
-### D3 — Vie 4 dic · Configuración SMTP, entorno validado, escape y logger (excepciones #1 y #2)
+### D3 — Vie 4 dic · SMTP, escape, logger y entorno validado (excepciones #1 y #2)
 
-**Objetivo:** unificar la convención acordada `SMTP_*`, validar el entorno al arrancar y cerrar la inyección HTML del correo.
+**Objetivo:** sacar las credenciales del repo, cerrar la inyección HTML, centralizar logs y hacer
+que el arranque falle si falta configuración.
 
-#### Paso 3.1 — configuración SMTP en entorno (⚠ excepción #1)
+**Estado:** ejecutado y mergeado en `dev` (PR #6, merge `d335180`). Commits `CCIP-006` a `CCIP-010`.
 
-- **3.1.1 Explicación:** el handler actual lee `app/data/contact-config.json`, con credenciales dentro
-  del repo y sin validación. Se sustituye por `.env`. Se usa la convención
-  `SMTP_*` del fork para que D9/D10 no tengan que renombrar nada. En 3.1 se cablea con
-  `runtimeConfig`; en 3.4 se reemplaza por `env.ts` validado.
-- **3.1.2 Crear `DESTINO/.env.example`:**
+#### Paso 3.1 — configuración SMTP en entorno (CCIP-006, ⚠ excepción #1)
+
+- **3.1.1 Explicación:** el handler leía `app/data/contact-config.json`, con credenciales dentro del
+  repo y sin validación. Se sustituye por `.env` + `runtimeConfig`. Se usa la convención `SMTP_*`
+  del fork para que D9/D10 no tengan que renombrar nada.
+- **3.1.2 Crear `DESTINO/.env.example` (versión de CCIP-006; CCIP-009 la reduce):**
   ```text
-  NODE_ENV=
-  SMTP_PORT=465
   SMTP_HOST=smtp.gmail.com
+  SMTP_PORT=465
   SMTP_SECURE=true
   SMTP_USER=
   SMTP_PASSWORD=
+  MAIL_FROM=
   MAIL_TO=
+  CORS_ORIGINS=
   LOG_LEVEL=info
   ```
-- **3.1.3 `DESTINO/nuxt.config.ts`:** añadir al objeto de configuración:
+  `MAIL_FROM` y `CORS_ORIGINS` desaparecen en CCIP-009. El estado final está en 3.4.6.
+- **3.1.3 `DESTINO/nuxt.config.ts`:** añadir el bloque temporal:
   ```ts
     runtimeConfig: {
       smtp: {
@@ -405,12 +399,11 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
       mailTo: process.env.MAIL_TO ?? '',
     },
   ```
-  `!== 'false'` es deliberado: `SMTP_SECURE=true` debe dar `true`. Este bloque se elimina en 3.4
-  cuando entra `env.ts`.
+  `!== 'false'` es deliberado: `SMTP_SECURE=true` debe dar `true`. **CCIP-009 elimina este bloque**:
+  `server/utils/env.ts` lee `process.env` y valida tipos.
 - **3.1.4 `DESTINO/server/api/contacto.post.ts`:** reemplazar `contactConfig` por `useRuntimeConfig()`;
-  el remitente pasa a ser `smtp.user`. Borrar
-  `app/data/contact-config.json` y `app/types/contact-config.types.ts`. En 3.4 el handler pasa a
-  `getSmtpConfig()`.
+  el remitente pasa a ser `process.env.MAIL_FROM || smtp.user`. Borrar
+  `app/data/contact-config.json` y `app/types/contact-config.types.ts`.
 - **3.1.5 Verificación:**
   ```powershell
   Test-Path app/data/contact-config.json   # False
@@ -422,18 +415,13 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
 - **3.1.7 Aviso:** el `.env` local debe recrearse desde `.env.example` con la contraseña **rotada**;
   la anterior quedó expuesta y no se commitea nunca.
 
-#### Paso 3.2 — escape HTML con librería (✅ 3 archivos / ~10 líneas adaptadas)
+#### Paso 3.2 — escape HTML (CCIP-007, ✅ 3 archivos / ~9 líneas adaptadas)
 
 - **3.2.1 Explicación:** el handler interpola `body.*` directamente en el HTML. Un `<script>` en el
-  mensaje llega al correo. El dueño del repositorio pidió no portar un util propio: se usa la
-  librería `escape-html` (la misma que usa Express), que escapa `& < > " '`.
-- **3.2.2 Instalar dependencias:**
-  ```powershell
-  pnpm add escape-html@1.0.3
-  pnpm add -D @types/escape-html@1.0.4
-  ```
-  `package.json` y `pnpm-lock.yaml` entran en el mismo commit: la dependencia existe solo para este
-  fix y no se parte en un commit `(chore)` aparte.
+  mensaje llega al correo. Se escapa cada valor antes de construir el template.
+- **3.2.2 Instalar la librería:** `pnpm add escape-html` (`1.0.3`) y `@types/escape-html` si
+  TypeScript no resuelve el default import. No se copia un `escape-html.ts` local: el fork ya usa el
+  paquete y el commit incluye `package.json` + `pnpm-lock.yaml`.
 - **3.2.3 Editar `DESTINO/server/api/contacto.post.ts`:**
   ```diff
   +import escapeHtml from 'escape-html'
@@ -455,82 +443,100 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
   +      <p>${escapeHtml(body.departamento)} / ${escapeHtml(body.provincia)} / ${escapeHtml(body.distrito)}</p>
   +      <p>${escapeHtml(body.mensaje).replace(/\r?\n/g, '<br />')}</p>
   ```
-  Sin archivo propio en `server/utils/`: la librería se importa directo.
 - **3.2.4 Esperado:** el correo sigue viéndose igual; los caracteres peligrosos salen como entidades.
-- **3.2.5 Verificación:**
-  ```powershell
-  git grep -n "from 'escape-html'" server/api/contacto.post.ts
-  ```
-  Enviar un payload de prueba con `mensaje: "<script>alert(1)</script>"` y revisar el HTML generado
-  (o el test del D10).
-- **3.2.6 Si falla:** si TypeScript no resuelve el default import, comprobar que
-  `@types/escape-html` esté en `devDependencies`; `esModuleInterop` ya es `true` en
-  `.nuxt/tsconfig.*`. `empresa` puede llegar `undefined` y el `|| '-'` ya lo cubre.
+- **3.2.5 Verificación:** enviar un payload de prueba con `mensaje: "<script>alert(1)</script>"`
+  y revisar el HTML generado (o el test del D10).
+- **3.2.6 Si falla:** comprobar que los valores sean `string`; `empresa` puede llegar `undefined` y el
+  `|| '-'` ya lo cubre. `@types/escape-html` va en `devDependencies`.
 
-#### Paso 3.3 — logger (📦 1 archivo / 10 líneas)
+#### Paso 3.3 — logger (CCIP-008, 📦 1 archivo / 10 líneas)
 
 - **3.3.1 Explicación:** centraliza el formato de logs antes de meter `pino` en el D4.
 - **3.3.2 Copiar** `ORIGEN/apps/web/app/utils/logger.ts` → `DESTINO/server/utils/logger.ts`.
 - **3.3.3 Verificación:** `pnpm lint` (no debe haber `console.error` nuevo).
 
-#### Paso 3.4 — entorno validado al arranque (⚠ excepción #2)
+#### Paso 3.4 — entorno validado al arranque (CCIP-009, ⚠ excepción #2)
 
-- **3.4.1 Explicación:** `runtimeConfig` de 3.1 lee `process.env` sin validar tipos. `env.ts` del
-  fork usa `@t3-oss/env-core` + Zod para validar puerto, booleano, `NODE_ENV` y `LOG_LEVEL` al
-  importar el módulo. Un plugin de Nitro lo importa al arrancar para que la validación ocurra antes
-  de la primera petición. Los valores SMTP pueden seguir vacíos: el handler conserva el contrato
-  `{ success: false }` cuando faltan credenciales.
-- **3.4.2 Instalar dependencias** (runtime, no `devDependencies`):
-  ```powershell
-  pnpm add @t3-oss/env-core@0.13.11 zod@4.6.7
-  ```
-- **3.4.3 Copiar** `ORIGEN/apps/api/src/config/env.ts` → `DESTINO/server/utils/env.ts`
-  y quitar `MAIL_FROM`, `CORS_ORIGINS` y `getAllowedOrigins()` (53 líneas). El resto queda igual
-  al fork; `from` se resuelve con `SMTP_USER`.
+- **3.4.1 Explicación:** `runtimeConfig` lee `process.env` sin validar tipos. `env.ts` del fork usa
+  `@t3-oss/env-core` + Zod para validar puerto, booleano, `NODE_ENV` y `LOG_LEVEL` al importar el
+  módulo. Un plugin de Nitro lo importa al arrancar para que la validación ocurra antes de la
+  primera petición.
+- **3.4.2 Instalar:** `pnpm add @t3-oss/env-core zod` (`0.13.11` y `4.6.7`).
+- **3.4.3 Copiar** `ORIGEN/apps/api/src/config/env.ts` → `DESTINO/server/utils/env.ts`. Quitar
+  `MAIL_FROM` y `CORS_ORIGINS`: el remitente pasa a ser `SMTP_USER` y no hay CORS porque Nginx sirve
+  mismo origen. `getSmtpConfig()` devuelve `host`, `port`, `secure`, `user`, `password`,
+  `from = SMTP_USER` y `mail_to`.
 - **3.4.4 Crear `DESTINO/server/plugins/env.ts`:**
   ```ts
-  import { env } from '../utils/env'
-
-  // Importar env en un plugin de Nitro fuerza la validación al arrancar el servidor.
-  export default defineNitroPlugin(() => {
-    void env
-  })
+  import '~/server/utils/env'
   ```
-- **3.4.5 Editar `DESTINO/server/api/contacto.post.ts`:** sustituir `useRuntimeConfig()` por
-  `getSmtpConfig()`; usar `smtp.password`, `smtp.from` y `smtp.mail_to`; el guard pasa a
-  `!smtp.host || !smtp.user || !smtp.password || !smtp.mail_to`. `smtp.from` equivale a `SMTP_USER`
-  porque `MAIL_FROM` se eliminó.
-- **3.4.6 Quitar de `DESTINO/nuxt.config.ts`** el bloque `runtimeConfig.smtp` y `runtimeConfig.mailTo`.
-  `env.ts` pasa a ser la única fuente de configuración del servidor. En el `.env` local, renombrar
-  `NUXT_SMTP_*` → `SMTP_*` y `NUXT_MAIL_TO` → `MAIL_TO`: `runtimeConfig` ya no las mapea.
-- **3.4.7 Verificación:**
+- **3.4.5 `DESTINO/nuxt.config.ts`:** eliminar el bloque `runtimeConfig` de 3.1.3.
+- **3.4.6 `DESTINO/.env.example` (estado final):**
+  ```text
+  # SMTP_USER, SMTP_PASSWORD y MAIL_TO son obligatorios: sin ellos el servidor no arranca.
+  NODE_ENV=
+  SMTP_PORT=465
+  SMTP_HOST=smtp.gmail.com
+  SMTP_SECURE=true
+  SMTP_USER=
+  SMTP_PASSWORD=
+  MAIL_TO=
+  LOG_LEVEL=info
+  ```
+  El comentario de la primera línea entra con CCIP-010.
+- **3.4.7 Editar `DESTINO/server/api/contacto.post.ts`:** sustituir `useRuntimeConfig()` por
+  `getSmtpConfig()`; usar `smtp.password`, `smtp.from` y `smtp.mail_to`. No hace falta guard de
+  credenciales: `env.ts` falla al arrancar si faltan.
+- **3.4.8 Verificación:**
   ```powershell
-  pnpm typecheck
-  pnpm build
-  git grep -n "useRuntimeConfig\|runtimeConfig" -- server nuxt.config.ts   # sin resultados
+  $env:SMTP_PORT='abc'; node .output/server/index.mjs
   ```
-  Arrancar con `SMTP_PORT=abc` debe fallar al inicio con `Invalid environment variables` y el
-  detalle de Zod (`path: ['SMTP_PORT']`); con valores válidos debe arrancar normal (verificado con
-  Nuxt 4.6.4 / Nitro 2.13.6: arranca y `/api/ubigeo/departamentos` responde 200).
-- **3.4.8 Si falla:** si Nuxt no reconoce `defineNitroPlugin`, importarlo desde
-  `nitropack/runtime`. Si el build falla por `NODE_ENV`, revisar que `.env` no tenga un valor fuera
-  de `development`, `production` o `test`.
-- **3.4.9 Justificación de la excepción #2:** el commit toca 7 archivos y ~30 líneas entre
-  `package.json`, `.env.example`, el handler, `nuxt.config.ts`, `env.ts` (adaptado, sin
-  `MAIL_FROM`/CORS) y el plugin. Alternativa descartada: dejar `runtimeConfig` sin validar permite arrancar con
-  `SMTP_PORT=abc` y fallar recién en el primer envío.
+  Debe abortar con `Invalid environment variables` y `path: ['SMTP_PORT']`. Con valores válidos
+  arranca normal (verificado con Nuxt 4.6.4 / Nitro 2.13.6: `/api/ubigeo/departamentos` responde 200).
+- **3.4.9 Nota:** el server de producción (`.output/server/index.mjs`) no lee `.env` por sí solo.
+  Exportar las variables o usar `node --env-file=.env .output/server/index.mjs`. En Compose lo
+  resuelve `env_file` (D13).
+
+#### Paso 3.5 — SMTP obligatorio y sin condicional (CCIP-010, ✅ 3 archivos / 7 líneas)
+
+- **3.5.1 Explicación:** `SMTP_USER=`, `SMTP_PASSWORD=` y `MAIL_TO=` vacíos deben impedir el arranque.
+  Así el handler no necesita comprobar credenciales en cada petición.
+- **3.5.2 `DESTINO/server/utils/env.ts`:** quitar los `.default('')` de `SMTP_USER`, `SMTP_PASSWORD`
+  y `MAIL_TO` y exigir valor no vacío:
+  ```ts
+  SMTP_USER: z.string().regex(/^.+$/),
+  SMTP_PASSWORD: z.string().regex(/^.+$/),
+  MAIL_TO: z.string().regex(/^.+$/),
+  ```
+  `emptyStringAsUndefined: true` convierte `SMTP_USER=` en `undefined` antes de validar; Zod falla.
+  `.regex(/^.+$/)` y `.min(1)` son equivalentes aquí; `.min(1)` da un mensaje más claro.
+- **3.5.3 `DESTINO/server/api/contacto.post.ts`:** borrar el guard de credenciales:
+  ```diff
+  -        if (!smtp.host || !smtp.user || !smtp.password || !smtp.mail_to) {
+  -            return { success: false, message: 'Configuración de correo incompleta' }
+  -        }
+  -
+  ```
+  El `catch` conserva el contrato `{ success: false, message: 'Error al enviar correo' }`.
+- **3.5.4 `.env.example`:** añadir el comentario de obligatorios mostrado en 3.4.6.
+- **3.5.5 Verificación:** arrancar con `SMTP_USER`, `SMTP_PASSWORD` y `MAIL_TO` vacíos debe abortar con
+  las tres rutas en el error de Zod. Con valores reales, enviar el formulario una vez.
+- **3.5.6 Deuda conocida:** el comentario de `env.ts` sigue diciendo "los valores SMTP pueden estar
+  vacíos". Es falso desde CCIP-010. Se corrige en D12 al mover el archivo a `apps/api/src/config/`
+  (`CCIP-042`), sin abrir un ID nuevo.
 
 #### Cierre del día
 
-- **3.5.1 Checks:** `pnpm typecheck`, `pnpm build`, `pnpm lint`. Sin Prettier: D3 es viernes (§0.7).
-- **3.5.2 Commits:**
+- **3.6.1 Checks:** `pnpm typecheck`, `pnpm build` y `eslint` sobre los archivos tocados. Sin Prettier:
+  D3 es viernes (§0.7).
+- **3.6.2 Commits:**
   ```text
   CCIP-006 (refactor): move SMTP config to env variables
   CCIP-007 (fix): escape HTML with escape-html library
   CCIP-008 (refactor): add centralized logger
   CCIP-009 (feat): validate env at startup
+  CCIP-010 (fix): validate SMTP configuration by enforcing required fields
   ```
-- **3.5.3 Excepciones:** 2 / 5 usadas en este día (#1 SMTP y #2 entorno validado).
 
 ---
 
@@ -538,17 +544,17 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
 
 **Objetivo:** preparar `pino`, `pino-http` y Vitest. La validación de entorno ya se cerró en D3.
 
-#### Paso 4.1 — dependencias de logging (✅ 1 archivo / 3 líneas)
+#### Paso 4.1 — dependencias de logging (CCIP-011, ✅ 1 archivo / 3 líneas)
 
-- **4.1.1 Explicación:** `pino` y `pino-http` dan logs JSON con request-id. Vitest entra aparte
-  como herramienta de desarrollo.
+- **4.1.1 Explicación:** `pino` y `pino-http` dan logs JSON con request-id. Se instalan ahora; la
+  instrumentación llega en D12.
 - **4.1.2 Editar `DESTINO/package.json`, bloque `dependencies`:**
   ```json
   "pino": "10.4.0",
   "pino-http": "11.0.0"
   ```
 
-#### Paso 4.2 — test runner (✅ 1 archivo / 3 líneas)
+#### Paso 4.2 — test runner (CCIP-012, ✅ 1 archivo / 3 líneas + 1 config)
 
 - **4.2.1 Explicación:** Vitest ejecuta los tests que hoy no existen en DESTINO.
 - **4.2.2 Editar `DESTINO/package.json`:**
@@ -558,15 +564,33 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
   }
   ```
   (Y en `scripts`: `"test": "vitest run"`.)
+- **4.2.3 Crear `DESTINO/vitest.config.ts`:** Vitest no carga `.env` en `process.env` (solo variables
+  `VITE_*`). Desde D3 `env.ts` exige SMTP, así que los tests necesitan valores dummy o fallan al
+  importar:
+  ```ts
+  import { defineConfig } from 'vitest/config'
 
-#### Paso 4.3 — lockfile (⚠ generado)
+  export default defineConfig({
+    test: {
+      env: {
+        SMTP_USER: 'test@smtp.local',
+        SMTP_PASSWORD: 'test-password',
+        MAIL_TO: 'test@example.com',
+      },
+    },
+  })
+  ```
+
+#### Paso 4.3 — lockfile (CCIP-013, ⚠ generado)
 
 - **4.3.1 Comando:**
   ```powershell
   pnpm install
   ```
 - **4.3.2 Esperado:** `pnpm-lock.yaml` cambia. Se commitea aparte.
-- **4.3.3 Verificación:** `pnpm --version` debe devolver **12.15.0**, el fijado en el `packageManager` de DESTINO (no el 12.23.0 del fork). Si devuelve otro valor, no ejecutar `pnpm install` hasta corregirlo.
+- **4.3.3 Verificación:** `pnpm --version` debe devolver **12.15.0**, el fijado en el `packageManager`
+  de DESTINO (no el 12.23.0 del fork). Si devuelve otro valor, no ejecutar `pnpm install` hasta
+  corregirlo.
 
 #### Cierre del día
 
@@ -576,9 +600,9 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
   el D8 (§0.7).
 - **4.4.3 Commits:**
   ```text
-  CCIP-010 (chore): add logging dependencies
-  CCIP-011 (chore): add test runner
-  CCIP-012 (chore): regenerate lockfile
+  CCIP-011 (chore): add logging dependencies
+  CCIP-012 (chore): add test runner
+  CCIP-013 (chore): regenerate lockfile
   ```
 
 ---
@@ -633,9 +657,10 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
   ```
 - **5.2.3 Verificación:** arrancar con `pnpm dev` y cortar con `Ctrl+C`; el log debe aparecer.
 
-#### Paso 5.3 — test de env (✅ 1 archivo / 12 líneas)
+#### Paso 5.3 — test de env (CCIP-016, ✅ 1 archivo / 12 líneas)
 
-- **5.3.1 Crear `DESTINO/server/utils/env.test.ts`:**
+- **5.3.1 Crear `DESTINO/server/utils/env.test.ts`:** el `test.env` de `vitest.config.ts` (D4)
+  aporta `SMTP_USER`, `SMTP_PASSWORD` y `MAIL_TO`; sin él, importar `./env` aborta.
   ```ts
   import { describe, expect, it } from 'vitest'
   import { getSmtpConfig } from './env'
@@ -658,7 +683,7 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
   pnpm dev
   curl http://localhost:3000/health
   ```
-- **5.4.2 Commits:** `CCIP-013` health, `CCIP-014` shutdown, `CCIP-015` test env.
+- **5.4.2 Commits:** `CCIP-014` health, `CCIP-015` shutdown, `CCIP-016` test env.
 
 ---
 
@@ -674,7 +699,6 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
   packages:
     - 'apps/*'
     - 'packages/*'
-
   ```
 - **6.1.3 Verificación:** `pnpm list -r --depth -1` debe listar la raíz sin errores.
 
@@ -720,7 +744,7 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
 #### Cierre del día
 
 - **6.5.1 Checks:** `pnpm install`, `pnpm typecheck`, `pnpm lint`. Sin Prettier: D6 es jueves (§0.7).
-- **6.5.2 Commits:** `CCIP-016` workspace, `CCIP-017` scripts, `CCIP-018`/`019` config, `CCIP-020` prettier.
+- **6.5.2 Commits:** `CCIP-017` workspace, `CCIP-018` scripts, `CCIP-019`/`020` config, `CCIP-021` prettier.
 
 ---
 
@@ -759,7 +783,7 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
 
 #### Cierre del día
 
-- **7.4.1 Commits:** `CCIP-021` package, `CCIP-022` contact, `CCIP-023` ubigeo+problem, `CCIP-024` tests.
+- **7.4.1 Commits:** `CCIP-022` package, `CCIP-023` contact, `CCIP-024` ubigeo+problem, `CCIP-025` tests.
 
 ---
 
@@ -802,7 +826,7 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
 - **8.1.4 Si falla:** algún destino ya existe; borrar el directorio vacío de destino y reintentar.
 - **8.1.5 Commit:**
   ```text
-  CCIP-025 (refactor): move app and public to apps/web (part 1)
+  CCIP-026 (refactor): move app and public to apps/web (part 1)
   ```
 
 #### Paso 8.2 — tanda B (7 renames, 0 líneas)
@@ -844,7 +868,7 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
   si se decide alinear versiones; hacerlo hoy rompe el lockfile y el alcance del día.
 - **8.2.4 Commit:**
   ```text
-  CCIP-026 (refactor): move config to apps/web
+  CCIP-027 (refactor): move config to apps/web
   ```
 
 #### Paso 8.3 — reactivar scripts (✅ 1 archivo / 3 líneas)
@@ -862,7 +886,7 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
   pnpm build
   curl http://localhost:3000/
   ```
-- **8.3.4 Commit:** `CCIP-027`.
+- **8.3.4 Commit:** `CCIP-028`.
 
 #### Cierre del día
 
@@ -902,7 +926,7 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
 #### Paso 9.2 — `package.json` de la API (📦 1 archivo / 37 líneas)
 
 - **9.2.1 Copiar** `ORIGEN/apps/api/package.json`.
-- **9.2.2 Verificar** que `name` sea `@ccxp/api` y que las dependencias ya estén en el lockfile D3/D4.
+- **9.2.2 Verificar** que `name` sea `@ccxp/api` y que las dependencias ya estén en el lockfile D4.
 - **9.2.3 Comando:** `pnpm install`.
 
 #### Paso 9.3 — mover handlers (📦 5 renames)
@@ -948,8 +972,8 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
 
 #### Cierre del día
 
-- **9.6.1 Commits:** `CCIP-028` nitro config, `CCIP-029` package, `CCIP-030` routes,
-  `CCIP-031` datos, `CCIP-032` proxy.
+- **9.6.1 Commits:** `CCIP-029` nitro config, `CCIP-030` package, `CCIP-031` routes,
+  `CCIP-032` datos, `CCIP-033` proxy.
 
 ---
 
@@ -998,34 +1022,27 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
 - **10.2.5 Si falla:** si no resuelve, ejecutar `pnpm install` desde la raíz y revisar que
   `packages/contracts/package.json` tenga `"name": "@ccxp/contracts"`.
 
-#### Paso 10.3 — plantilla (📦 1 archivo / 1 import adaptado)
+#### Paso 10.3 — plantilla (📦 1 archivo + 1 borrado)
 
 - **10.3.1 Explicación:** la plantilla del fork usa `escapeHtml` y sustituye al HTML inline que hoy
   vive en la ruta de contacto. Se copia ahora; la ruta antigua se reemplaza en D12 cuando las rutas
-  se cableen al container, y el HTML inline desaparece con ella. El fork importa un
-  `shared/escape-html.ts` que ya no existe: desde D3 se usa la librería `escape-html`.
+  se cableen al container, y el HTML inline desaparece con ella.
 - **10.3.2 Comando:**
   ```powershell
   Copy-Item 'C:\Users\dante\work\ccxp\apps\api\src\modules\contact\email-template.ts' 'apps\api\src\modules\contact\email-template.ts'
   ```
-  Y en el archivo copiado, adaptar 1 import:
-  ```diff
-  -import { escapeHtml } from '../../shared/escape-html'
-  +import escapeHtml from 'escape-html'
-  ```
-- **10.3.3 Esperado:** 1 archivo nuevo, 1 línea adaptada.
-- **10.3.4 Verificación:** `git grep -n "from 'escape-html'" apps/api/src/modules/contact`.
-- **10.3.5 Si falla:** la dependencia se instaló en D3; revisar que `escape-html` siga en el
-  `package.json` que corresponda al workspace.
+- **10.3.3 Esperado:** 1 archivo nuevo, 0 líneas adaptadas.
+- **10.3.4 Verificación:** `git grep -n "escapeHtml" apps/api/src/modules/contact`.
+- **10.3.5 Si falla:** comprobar que D3 instaló el paquete `escape-html`; la plantilla lo importa.
 
 #### Cierre del día
 
 - **10.4.1 Checks:** `pnpm --filter @ccxp/api typecheck`, `pnpm test` (20 tests).
 - **10.4.2 Commits:**
   ```text
-  CCIP-033 (feat): add MailSender boundary and SMTP
-  CCIP-034 (feat): add contact service
-  CCIP-035 (refactor): unify email template
+  CCIP-034 (feat): add MailSender boundary and SMTP
+  CCIP-035 (feat): add contact service
+  CCIP-036 (refactor): unify email template
   ```
 - **10.4.3 PR:** `Port CCIP · Día 10` → `dev`, sin excepciones.
 
@@ -1095,9 +1112,9 @@ Esperado: un array JSON de provincias, igual que en `dev`.
 
 - **11.4.1 Commits:**
   ```text
-  CCIP-036 (feat): add ubigeo types and repository
-  CCIP-037 (feat): add ubigeo service
-  CCIP-038 (refactor): add thin controllers
+  CCIP-037 (feat): add ubigeo types and repository
+  CCIP-038 (feat): add ubigeo service
+  CCIP-039 (refactor): add thin controllers
   ```
 
 ---
@@ -1117,15 +1134,14 @@ Esperado: un array JSON de provincias, igual que en `dev`.
 
 #### Paso 12.1 — composition root (📦 2 archivos / 39 líneas)
 
-- **12.1.1 Explicación:** es el *composition root*: el único lugar que conoce Nodemailer, el JSON y
+- **12.1.1 Explicación:** es el _composition root_: el único lugar que conoce Nodemailer, el JSON y
   las credenciales. El resto del código recibe dependencias por constructor y no importa nada de
   infraestructura. Esto es lo que permite testear sin SMTP.
 - **12.1.2 Comando:** copiar `ORIGEN/apps/api/src/container.ts` y `ORIGEN/apps/api/src/index.ts` a
   `DESTINO/apps/api/src/`.
 - **12.1.3 Esperado:** `getSmtpConfig()` lee `SMTP_*` (D3); `ContactService` y `UbigeoService` se
   construyen aquí; `closeServices()` cierra el transporter. El `container.ts` del fork usa
-  `to: smtpConfig.to`; en DESTINO el campo se llama `mail_to`, así que adaptar esa línea
-  (`to: smtpConfig.mail_to`).
+  `smtpConfig.to`; adaptarlo a `mail_to`.
 - **12.1.4 Verificación:** `pnpm --filter @ccxp/api typecheck`.
 - **12.1.5 Si falla:** si el contenedor importa `@ccxp/config`, verificar que D6 copió
   `packages/config` y que `pnpm install` resolvió el workspace.
@@ -1160,7 +1176,7 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   ```
 - **12.2.5 Si falla:** contar los `../` desde el archivo de ruta hasta `apps/api/src`; el error típico
   es un salto de menos.
-- **12.2.6 Commit:** entra con CCIP-039 junto al composition root: uno sin el otro no funciona.
+- **12.2.6 Commit:** entra con CCIP-040 junto al composition root: uno sin el otro no funciona.
 
 #### Paso 12.2 — tests (📦 2 archivos / 97 líneas)
 
@@ -1187,8 +1203,10 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   ```
 - **12.3.3 Esperado:** 1 archivo nuevo + 2 renames; `git diff --cached --name-status` muestra `R`.
 - **12.3.4 Verificación:** `pnpm test` y `curl -I http://localhost:3001/` → aparece `x-request-id`.
-- **12.3.5 Si falla:** revisar que `getSmtpConfig` se importe desde `./config/env` después de los
-  renames.
+- **12.3.5 Si falla:** ajustar los imports relativos de `logger.ts` y `env.ts` en
+  `contacto.post.ts` y `server/plugins/env.ts`; ahora viven en `apps/api/src/config/`. Aprovechar
+  este commit para corregir el comentario obsoleto de `env.ts`: dice que los valores SMTP pueden
+  estar vacíos, pero desde CCIP-010 son obligatorios.
 
 #### Cierre del día
 
@@ -1196,9 +1214,9 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   se añaden en D14; el total final debe ser 29, idéntico al fork.
 - **12.4.2 Commits:**
   ```text
-  CCIP-039 (feat): add composition root and wire routes
-  CCIP-040 (test): add contact and ubigeo service tests
-  CCIP-041 (feat): add observability and move config
+  CCIP-040 (feat): add composition root and wire routes
+  CCIP-041 (test): add contact and ubigeo service tests
+  CCIP-042 (feat): add observability and move config
   ```
 
 ---
@@ -1270,10 +1288,10 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   ```
 - **13.4.2 Commits:**
   ```text
-  CCIP-042 (build): add API Dockerfile
-  CCIP-043 (build): add web Dockerfile
-  CCIP-044 (build): add compose and Nginx (EXCEPTION)
-  CCIP-045 (docs): add dockerignore and deploy runbook
+  CCIP-043 (build): add API Dockerfile
+  CCIP-044 (build): add web Dockerfile
+  CCIP-045 (build): add compose and Nginx (EXCEPTION)
+  CCIP-046 (docs): add dockerignore and deploy runbook
   ```
   Si `pnpm format` produce cambios, se commitean aparte con el tipo `(format)`.
 - **13.4.3 PR:** incluir la excepción #4 y el estado del dominio (real o placeholder).
@@ -1393,10 +1411,10 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   ```
 - **14.4.6 Commits:**
   ```text
-  CCIP-046 (feat): generate sitemap and robots from public URL
-  CCIP-047 (feat): add semantic v1 API and tests
-  CCIP-048 (feat): add fork design showcase
-  CCIP-049 (docs): document architecture and operation (EXCEPTION)
+  CCIP-047 (feat): generate sitemap and robots from public URL
+  CCIP-048 (feat): add semantic v1 API and tests
+  CCIP-049 (feat): add fork design showcase
+  CCIP-050 (docs): document architecture and operation (EXCEPTION)
   ```
 
 ---
@@ -1449,208 +1467,3 @@ formato solo los lunes (§0.7) · push confirmado.
 4. El D12 sin el paso 12.2 deja la API con la lógica vieja aunque los tests pasen.
 5. Las copias literales (`📦`) no consumen excepciones; las adaptaciones sí. No abusar de esta
    distinción: si se edita un archivo copiado, las líneas editadas se cuentan.
-
----
-
-## 7. Diferidos por día — desviaciones y observaciones menores
-
-> **Qué registra esta sección.** Todo lo que se detecta al revisar un día y **no se corrige en el
-> momento**: desviaciones de proceso, adaptaciones que se salieron del guion, deuda de formato,
-> verificaciones que faltan y decisiones operativas que dependen de un día posterior. La idea es
-> **no perderlas** y **implementarlas al final** (D14 o Fase 4), no dejar que se diluyan en la
-> conversación o se redescubran tarde.
->
-> **Qué NO va aquí.** Un fallo que rompe `typecheck`, `lint`, `test` o `build`, o que deja una ruta
-> sin responder. Eso es **bloqueante** y se corrige el mismo día, aunque consuma excepción (§0.3 y
-> §0.5). Un diferido no es una excusa para cerrar un día roto.
->
-> **Regla de cierre.** Si algo no se implementa en el día, no se descarta ni se olvida: se
-> registra aquí como `DIF-NNN`. Esta sección es el único destino de los diferidos hasta que se
-> implementen en D14 o en la Fase 4.
-
-### 7.1 Cómo se usa (rutina de cierre)
-
-1. Al cerrar cada día, comparar el diff real contra el runbook y añadir una fila a §7.2 por cada
-   desviación u observación.
-2. Asignar `DIF-NNN` correlativo; nunca reutilizar un ID.
-3. Marcar `bloqueante` solo si impide mergear; el resto va a `alta`, `media` o `baja`.
-4. Anotar la **ventana** en la que se puede implementar sin violar §0.7 (formato solo lunes) ni
-   adelantar trabajo de otro día.
-5. En D14, recorrer §7.3 y cerrar cada ítem con su commit/tipo; actualizar §7.2 a `cerrado`.
-6. Si un diferido cambia de alcance, se edita la fila y se anota el motivo; no se borra.
-
-### 7.2 Registro actual (revisión D1–D3)
-
-| ID | Día / ref | Desviación u observación | Tipo | Prioridad | Ventana | Estado |
-| --- | --- | --- | --- | --- | --- | --- |
-| DIF-001 | D1–D3 (`CCIP-002`…`CCIP-009`) | Los cuerpos de commit no llevan `Origen: <hash>:<ruta>` ni el marcador `⚠ EXCEPCIÓN` que pide §0.4. | proceso | media | D4+ (commits nuevos) y anexo en D14 | abierto |
-| DIF-002 | D1–D3 (PR #4, #5, #6) | Títulos de PR `Port/dia 01/02` en vez de `Port CCIP · Día NN`; #6 probablemente repite el patrón. | proceso | baja | PR #6 (editable) y #7+ | abierto |
-| DIF-003 | D3 (`CCIP-009`) | `server/utils/env.ts` quitó `PORT` y `NITRO_SHUTDOWN_TIMEOUT`, además de lo previsto (`MAIL_FROM`, `CORS_ORIGINS`, `getAllowedOrigins`). No se usan en el fork, pero el plan decía “el resto queda igual”. | código | alta | D9/D12 | abierto |
-| DIF-004 | D3 (PR #6) | No se ejecutaron/verificaron `typecheck`, `lint` y `build` sobre `port/dia-03`; el PR #6 es la base de D4+. | proceso | **bloqueante** | antes de mergear #6 | abierto |
-| DIF-005 | D3 (`CCIP-006` → `CCIP-009`) | `.env.example` se creó con `MAIL_FROM`/`CORS_ORIGINS` y se corrigió en `CCIP-009`; el estado final es correcto. | código | baja | ya corregido | cerrado |
-| DIF-006 | D3 (`CCIP-006`, `CCIP-007`) | `contacto.post.ts` usa indentación de 4 espacios; el Prettier centralizado (2) llega en D6 y se aplica en D8. | formato | media | D8 (`pnpm format`) | abierto |
-| DIF-007 | Documento | `proyectos.md` tenía marcadores de conflicto en §0.5, §3.2 y §4.4 (`<<<<<<<`, `=======`, `>>>>>>>`); resueltos antes de subir el runbook. | docs | alta | resuelto | cerrado |
-| DIF-008 | D3 (riesgo §6.1) | `.env` productivo sin crear y app password SMTP sin rotar; sigue expuesta en el historial del fork. | deploy | alta | D13/D14 | abierto |
-| DIF-009 | D3 (PR #6) | El cuerpo del PR debe declarar ítems, commits, excepciones 2/5, checks y evidencia; no es verificable con la cuenta `adab-code`. | proceso | media | PR #6 | abierto |
-
-### 7.3 Detalle, justificación y caso de uso
-
-#### DIF-001 — Trazabilidad en los cuerpos de commit
-
-- **Qué pasó:** los ocho commits de D1–D3 tienen asunto correcto pero cuerpo vacío. §0.4 pide
-  `Origen: <hash>:<ruta>` y, cuando aplica, `⚠ EXCEPCIÓN: ...`.
-- **Por qué se difiere:** D1 y D2 ya están mergeados; reescribir historia para añadir el cuerpo
-  rompería los PR y el acuerdo de “merge sin squash”. En D3 todavía se podría, pero no es
-  bloqueante.
-- **Cómo ayuda después / caso de uso:** permite responder “¿de qué archivo del fork salió esta
-  línea?” sin abrir el fork. Es la base para actualizar el port cuando el fork cambie y para que el
-  otro equipo audite qué se copió, qué se adaptó y qué se dejó fuera.
-- **Implementación:** (a) en `CCIP-010` en adelante, incluir siempre `Origen:`; (b) en D14, crear
-  `docs/trazabilidad-port.md` con una tabla `CCIP-NNN → commit → ORIGEN hash:ruta`; (c) no
-  reescribir los commits ya mergeados.
-- **Cierre:** tabla 002–049 completa y ningún commit nuevo sin `Origen:`.
-
-#### DIF-002 — Formato de los títulos de PR
-
-- **Qué pasó:** los merge commits de #4 y #5 muestran `Port/dia 01` y `Port/dia 02`; la plantilla
-  §0.4 pide `Port CCIP · Día NN`.
-- **Por qué se difiere:** no afecta código ni checks; renombrar PRs mergeados no cambia la historia.
-- **Cómo ayuda después / caso de uso:** el listado de PRs queda legible y filtrable por “Día NN”,
-  coincide con el registro §4 y sirve como acta para el traspaso. Con decenas de PRs, un título
-  inconsistente hace difícil saber qué día está cerrado.
-- **Implementación:** renombrar el PR #6 a `Port CCIP · Día 03` antes de mergear; usar la plantilla
-  en #7 en adelante. No hace falta tocar commits.
-- **Cierre:** PRs abiertos y futuros con el formato `Port CCIP · Día NN`.
-
-#### DIF-003 — `PORT` y `NITRO_SHUTDOWN_TIMEOUT` fuera de `env.ts`
-
-- **Qué pasó:** el `env.ts` de D3 copió la estructura del fork pero eliminó también `PORT` y
-  `NITRO_SHUTDOWN_TIMEOUT`. Verifiqué que `env.PORT` no se referencia en ningún archivo del fork y
-  que `NITRO_SHUTDOWN_TIMEOUT` solo se declara; por eso D3 no se rompe.
-- **Por qué se difiere:** su utilidad real aparece cuando `env.ts` se mueva a `apps/api` (D12) y se
-  despliegue con Compose (D13). Reincorporarlos hoy sería adelantar trabajo de otro día.
-- **Cómo ayuda después / caso de uso:** `PORT` documenta y valida el puerto de la API (3001) sin
-  depender solo de `NITRO_PORT`/CLI; `NITRO_SHUTDOWN_TIMEOUT` acota el cierre ordenado del
-  transporter SMTP y los hooks de Nitro en contenedores. Sin ellos, un cambio de entorno puede
-  arrancar en el puerto equivocado o cortar el shutdown antes de terminar.
-- **Implementación:** en D9/D12, decidir si se reincorporan. Si sí: `git mv`, añadir las 2 claves,
-  actualizar `.env.example` y verificar `pnpm --filter @ccxp/api build` + arranque en 3001.
-- **Cierre:** decisión registrada en el PR de D12 (“reincorporado” o “descartado porque …”).
-
-#### DIF-004 — Checks de D3 sin verificar (bloqueante)
-
-- **Qué pasó:** no había `node_modules` en el clon y la cuenta `gh` activa (`adab-code`) no tiene
-  acceso al repo, así que no se pudieron leer CI ni el cuerpo del PR #6.
-- **Por qué se difiere:** es el único bloqueante de la lista; no debe mergearse #6 sin esto.
-- **Cómo ayuda después / caso de uso:** evita arrastrar a D4+ un error de tipos por `escape-html`,
-  Zod o `@t3-oss/env-core`, o un plugin de Nitro que falla en `build`. También valida que
-  `getSmtpConfig()` siga arrancando sin credenciales, que es el contrato de D3.
-- **Implementación:** en un worktree limpio de `port/dia-03`:
-  ```powershell
-  pnpm install --frozen-lockfile
-  pnpm typecheck
-  pnpm lint
-  pnpm build
-  ```
-  Alternativa: leer `statusCheckRollup` del PR #6 con la cuenta `aalfaroCcip`.
-- **Cierre:** los tres checks en verde y la evidencia pegada en el PR #6.
-
-#### DIF-005 — `.env.example` intermedio (cerrado, sin acción)
-
-- **Qué pasó:** `CCIP-006` creó un `.env.example` de 9 líneas con `MAIL_FROM` y `CORS_ORIGINS`;
-  `CCIP-009` lo dejó en las 8 líneas correctas de §3.1.2.
-- **Por qué se registra:** para que nadie lo “corrija” de vuelta a la versión vieja.
-- **Caso de uso:** deja constancia de que el estado final es el del runbook y evita reabrir el
-  debate en review.
-- **Cierre:** ya está; no consume excepción ni requiere commit.
-
-#### DIF-006 — Indentación de `contacto.post.ts`
-
-- **Qué pasó:** el handler quedó con 4 espacios, mientras el Prettier centralizado usa 2.
-- **Por qué se difiere:** §0.7 prohíbe ejecutar Prettier fuera de lunes; D6 recién centraliza la
-  config y D8 es el primer formateo real.
-- **Cómo ayuda después / caso de uso:** homogeneiza el workspace y evita que cada PR posterior
-  arrastre líneas reformateadas (ruido que esconde cambios reales en el diff).
-- **Implementación:** en D8, `pnpm format` y después `pnpm format:check`; commit `(format)` que no
-  consume excepción ni cuenta contra el límite de líneas (§0.5 y §0.7).
-- **Cierre:** `format:check` sin avisos y `git diff` del commit solo con cambios de formato.
-
-#### DIF-007 — Marcadores de conflicto en este runbook
-
-- **Qué pasó:** el documento tenía bloques `<<<<<<<` / `=======` / `>>>>>>>` en §0.5
-  (líneas ~103–109), §3.2 (líneas ~530–533) y §4.4 (líneas ~581–590).
-- **Por qué se difirió:** es documentación; no bloqueaba código, pero podía confundir el arranque
-  de D4 y hacer que alguien ejecutara la numeración vieja.
-- **Cómo ayuda después / caso de uso:** un runbook sin ambigüedad evita errores de numeración,
-  permite que el equipo lo lea sin interpretar y deja una sola secuencia `CCIP-002`…`CCIP-049`.
-- **Implementación (hecha):** se conservó el lado `HEAD` (el que siguió el remoto: `CCIP-006` a
-  `CCIP-009` en D3) y se borraron los tres marcadores.
-- **Cierre (verificado):** `Select-String -Pattern '^(<<<<<<<|=======|>>>>>>>)'` sin resultados y
-  una sola numeración en todo el archivo.
-
-#### DIF-008 — Entorno y credenciales de producción
-
-- **Qué pasó:** el `.env` productivo no existe y la app password SMTP anterior sigue expuesta en
-  el historial del primer commit del fork (§6.1).
-- **Por qué se difiere:** no hay VPS ni dominio confirmado hasta D13; rotar la contraseña antes no
-  cambia el despliegue.
-- **Cómo ayuda después / caso de uso:** sin esto, D13 no puede levantar `docker compose` con envío
-  real; la rotación elimina una credencial comprometida y evita que el primer despliegue herede un
-  secreto público.
-- **Implementación:** en D13/D14, crear `.env` desde `.env.example`, rotar la app password en
-  Google, cargar el secreto solo en el VPS y probar un envío real.
-- **Cierre:** envío de prueba OK, `git check-ignore .env` imprime `.env` y
-  `git log --all -S '<password>'` no encuentra la credencial nueva.
-
-#### DIF-009 — Evidencia y excepciones en el cuerpo del PR #6
-
-- **Qué pasó:** la plantilla §0.4 pide ítems, commits, excepciones usadas (2/5), checks y
-  evidencia. Con `adab-code` no se puede leer el cuerpo del PR.
-- **Por qué se difiere:** es acceso, no código; se completa sin tocar la rama.
-- **Cómo ayuda después / caso de uso:** el revisor entiende el alcance y el presupuesto de
-  excepciones sin abrir el diff; además deja el acta que alimenta el registro §4.
-- **Implementación:** con `aalfaroCcip`, completar el cuerpo del PR #6 con los cinco bloques de la
-  plantilla y enlazar el registro del día. No requiere commits nuevos.
-- **Cierre:** cuerpo del PR #6 con ítems, commits, “Excepciones usadas: 2 / 5”, checks y evidencia.
-
-### 7.4 Ventana de implementación (resumen)
-
-| Ventana | Diferidos | Acción |
-| --- | --- | --- |
-| Antes de mergear #6 | DIF-004, DIF-002, DIF-009 | Checks en verde, título `Port CCIP · Día 03` y cuerpo completo. |
-| Antes de D4 | DIF-007 | Resolver los marcadores de conflicto del runbook. |
-| D4 en adelante | DIF-001 | Incluir `Origen:` en cada commit nuevo. |
-| D8 | DIF-006 | `pnpm format` + `pnpm format:check`. |
-| D9/D12 | DIF-003 | Decidir y, si aplica, reincorporar `PORT`/`NITRO_SHUTDOWN_TIMEOUT`. |
-| D13/D14 | DIF-008 | `.env` productivo y rotación de la app password. |
-| D14/Fase 4 | DIF-001 | Anexo `docs/trazabilidad-port.md` con la tabla 002–049. |
-
-### 7.5 Plantilla para nuevas entradas
-
-```markdown
-#### DIF-NNN — <título corto>
-
-- **Qué pasó:** <hecho verificable, con día/commit/PR>.
-- **Por qué se difiere:** <no es bloqueante | §0.7 | depende de DNN | acceso>.
-- **Cómo ayuda después / caso de uso:** <qué se gana al implementarlo>.
-- **Implementación:** <comando, archivo o commit previsto>.
-- **Cierre:** <verificación concreta>.
-```
-
-Y en la tabla §7.2:
-
-```markdown
-| DIF-NNN | DNN (`CCIP-NNN`) | <desviación> | <tipo> | <prioridad> | <ventana> | abierto |
-```
-
-### 7.6 Checklist de cierre (D14)
-
-- [ ] DIF-001: tabla de trazabilidad 002–049 completa.
-- [ ] DIF-002: PRs con el título de la plantilla.
-- [ ] DIF-003: decisión sobre `PORT`/`NITRO_SHUTDOWN_TIMEOUT` registrada.
-- [ ] DIF-004: `typecheck`, `lint` y `build` en verde.
-- [ ] DIF-005: sin acción (cerrado).
-- [ ] DIF-006: `format:check` sin avisos.
-- [ ] DIF-007: sin marcadores de conflicto en el runbook.
-- [ ] DIF-008: `.env` productivo y password rotada.
-- [ ] DIF-009: cuerpo del PR #6 completo.
