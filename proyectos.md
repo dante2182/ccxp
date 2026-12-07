@@ -97,10 +97,16 @@ Cuerpo:
   variables, dominios, constantes).
 - **⚠ Excepción:** adaptación extensa que supera 15 líneas. Presupuesto cerrado: 5.
 
-Las 5 excepciones reales del plan: **D3** config SMTP, **D4** `env.ts` adaptado,
+Las 5 excepciones reales del plan: **D3** (#1 config SMTP, #2 `env.ts` validado),
 **D6** `packages/config` adaptado, **D13** compose+Nginx, **D14** docs finales.
 
+<<<<<<< HEAD
+**Numeración:** los IDs van de `CCIP-002` a `CCIP-049`, contiguos. `CCIP-006` a `CCIP-009`
+pertenecen al D3; al mover la validación de entorno desde el D4, ambos días conservan el mismo
+total de commits y ningún ID posterior se desplaza.
+=======
 **Numeración:** los IDs van de `CCIP-002` a `CCIP-049`, contiguos. `CCIP-006` pertenece al D3.
+>>>>>>> adc9428673d71e7fd1bef4dc125cadadaa5bea06
 Un commit viejo (`919504c`) de la rama descartada `drodriguez` usó ese mismo ID; quedó fuera
 del port y no se reutiliza para otra cosa.
 
@@ -192,24 +198,23 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
 | 4 | `escape-html` (npm) | `package.json` + `pnpm-lock.yaml` | instalar | ✅ |
 | 5 | `server/api/contacto.post.ts` | idem | usar `escapeHtml` | ✅ |
 | 6 | `apps/web/app/utils/logger.ts` | `server/utils/logger.ts` | copiar | 📦 |
-| 7 | `apps/api/src/config/env.ts` | `server/utils/env.ts` | copiar | ⚠ #2 (D4) |
-| 8 | `apps/api/middleware/cors.ts` | `server/middleware/cors.ts` | copiar + 1 import | ✅ |
-| 9 | `apps/api/routes/health.ts` | `server/api/health.ts` | copiar + 1 import | ✅ |
-| 10 | `apps/api/src/config/version.ts` | `server/utils/version.ts` | copiar | 📦 |
-| 11 | `pnpm-workspace.yaml` | idem | añadir `packages:` | ✅ |
-| 12 | `package.json` root | idem | scripts | ✅ |
-| 13 | `packages/config/**` (6 archivos) | idem | copiar en 2 commits | ⚠ #3 (D6) |
-| 14 | `packages/contracts/src/*` (8 archivos) | idem | copiar en 4 commits | 📦 |
-| 15 | `app/**`, `public/**`, configs | `apps/web/**` | `git mv` en 2 tandas | 📦 |
-| 16 | `server/api/**` | `apps/api/routes/api/**` | `git mv` | 📦 |
-| 17 | `app/data/ubigeo-peru.json` | `apps/api/src/modules/ubigeo/data/` | `git mv` | 📦 |
-| 18 | módulos `contact` / `ubigeo` | `apps/api/src/modules/**` | copiar | 📦 |
-| 19 | `apps/api/routes/api/**` (fork) | idem | re-export desde container | ✅ |
-| 20 | `container.ts`, `observability.ts`, tests | `apps/api/src/**`, `plugins/**` | copiar | 📦 |
-| 21 | Dockerfiles, `deploy/**` | idem | copiar | ⚠ #4 (D13) |
-| 22 | sitemap/robots, `/api/v1` | `apps/web/server`, `apps/api/routes` | copiar | 📦 |
-| 23 | `BaseReveal`, `BrandLogo`, `tokens.css`, `tokens.scss` | `apps/web/app/**` | copiar (muestra visual) | 📦 |
-| 24 | README final + tag | DESTINO | adaptar | ⚠ #5 (D14) |
+| 7 | `apps/api/src/config/env.ts` | `server/utils/env.ts` | adaptar (sin `MAIL_FROM`/CORS) + validar al arranque | ⚠ #2 (D3) |
+| 8 | `apps/api/routes/health.ts` | `server/api/health.ts` | copiar + 1 import | ✅ |
+| 9 | `apps/api/src/config/version.ts` | `server/utils/version.ts` | copiar | 📦 |
+| 10 | `pnpm-workspace.yaml` | idem | añadir `packages:` | ✅ |
+| 11 | `package.json` root | idem | scripts | ✅ |
+| 12 | `packages/config/**` (6 archivos) | idem | copiar en 2 commits | ⚠ #3 (D6) |
+| 13 | `packages/contracts/src/*` (8 archivos) | idem | copiar en 4 commits | 📦 |
+| 14 | `app/**`, `public/**`, configs | `apps/web/**` | `git mv` en 2 tandas | 📦 |
+| 15 | `server/api/**` | `apps/api/routes/api/**` | `git mv` | 📦 |
+| 16 | `app/data/ubigeo-peru.json` | `apps/api/src/modules/ubigeo/data/` | `git mv` | 📦 |
+| 17 | módulos `contact` / `ubigeo` | `apps/api/src/modules/**` | copiar | 📦 |
+| 18 | `apps/api/routes/api/**` (fork) | idem | re-export desde container | ✅ |
+| 19 | `container.ts`, `observability.ts`, tests | `apps/api/src/**`, `plugins/**` | copiar | 📦 |
+| 20 | Dockerfiles, `deploy/**` | idem | copiar | ⚠ #4 (D13) |
+| 21 | sitemap/robots, `/api/v1` | `apps/web/server`, `apps/api/routes` | copiar | 📦 |
+| 22 | `BaseReveal`, `BrandLogo`, `tokens.css`, `tokens.scss` | `apps/web/app/**` | copiar (muestra visual) | 📦 |
+| 23 | README final + tag | DESTINO | adaptar | ⚠ #5 (D14) |
 
 ---
 
@@ -365,25 +370,25 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
 
 ---
 
-### D3 — Vie 4 dic · Configuración SMTP, escape y logger (excepción #1)
+### D3 — Vie 4 dic · Configuración SMTP, entorno validado, escape y logger (excepciones #1 y #2)
 
-**Objetivo:** unificar la convención acordada `SMTP_*` y cerrar la inyección HTML del correo.
+**Objetivo:** unificar la convención acordada `SMTP_*`, validar el entorno al arrancar y cerrar la inyección HTML del correo.
 
 #### Paso 3.1 — configuración SMTP en entorno (⚠ excepción #1)
 
 - **3.1.1 Explicación:** el handler actual lee `app/data/contact-config.json`, con credenciales dentro
-  del repo y sin validación. Se sustituye por `.env` + `runtimeConfig`. Se usa la convención
-  `SMTP_*` del fork para que D9/D10 no tengan que renombrar nada.
+  del repo y sin validación. Se sustituye por `.env`. Se usa la convención
+  `SMTP_*` del fork para que D9/D10 no tengan que renombrar nada. En 3.1 se cablea con
+  `runtimeConfig`; en 3.4 se reemplaza por `env.ts` validado.
 - **3.1.2 Crear `DESTINO/.env.example`:**
   ```text
-  SMTP_HOST=smtp.gmail.com
+  NODE_ENV=
   SMTP_PORT=465
+  SMTP_HOST=smtp.gmail.com
   SMTP_SECURE=true
   SMTP_USER=
   SMTP_PASSWORD=
-  MAIL_FROM=
   MAIL_TO=
-  CORS_ORIGINS=
   LOG_LEVEL=info
   ```
 - **3.1.3 `DESTINO/nuxt.config.ts`:** añadir al objeto de configuración:
@@ -399,10 +404,12 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
       mailTo: process.env.MAIL_TO ?? '',
     },
   ```
-  `!== 'false'` es deliberado: `SMTP_SECURE=true` debe dar `true`.
+  `!== 'false'` es deliberado: `SMTP_SECURE=true` debe dar `true`. Este bloque se elimina en 3.4
+  cuando entra `env.ts`.
 - **3.1.4 `DESTINO/server/api/contacto.post.ts`:** reemplazar `contactConfig` por `useRuntimeConfig()`;
-  el remitente pasa a ser `process.env.MAIL_FROM || smtp.user`. Borrar
-  `app/data/contact-config.json` y `app/types/contact-config.types.ts`.
+  el remitente pasa a ser `smtp.user`. Borrar
+  `app/data/contact-config.json` y `app/types/contact-config.types.ts`. En 3.4 el handler pasa a
+  `getSmtpConfig()`.
 - **3.1.5 Verificación:**
   ```powershell
   Test-Path app/data/contact-config.json   # False
@@ -465,69 +472,103 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
 - **3.3.2 Copiar** `ORIGEN/apps/web/app/utils/logger.ts` → `DESTINO/server/utils/logger.ts`.
 - **3.3.3 Verificación:** `pnpm lint` (no debe haber `console.error` nuevo).
 
+#### Paso 3.4 — entorno validado al arranque (⚠ excepción #2)
+
+- **3.4.1 Explicación:** `runtimeConfig` de 3.1 lee `process.env` sin validar tipos. `env.ts` del
+  fork usa `@t3-oss/env-core` + Zod para validar puerto, booleano, `NODE_ENV` y `LOG_LEVEL` al
+  importar el módulo. Un plugin de Nitro lo importa al arrancar para que la validación ocurra antes
+  de la primera petición. Los valores SMTP pueden seguir vacíos: el handler conserva el contrato
+  `{ success: false }` cuando faltan credenciales.
+- **3.4.2 Instalar dependencias** (runtime, no `devDependencies`):
+  ```powershell
+  pnpm add @t3-oss/env-core@0.13.11 zod@4.6.7
+  ```
+- **3.4.3 Copiar** `ORIGEN/apps/api/src/config/env.ts` → `DESTINO/server/utils/env.ts`
+  y quitar `MAIL_FROM`, `CORS_ORIGINS` y `getAllowedOrigins()` (53 líneas). El resto queda igual
+  al fork; `from` se resuelve con `SMTP_USER`.
+- **3.4.4 Crear `DESTINO/server/plugins/env.ts`:**
+  ```ts
+  import { env } from '../utils/env'
+
+  // Importar env en un plugin de Nitro fuerza la validación al arrancar el servidor.
+  export default defineNitroPlugin(() => {
+    void env
+  })
+  ```
+- **3.4.5 Editar `DESTINO/server/api/contacto.post.ts`:** sustituir `useRuntimeConfig()` por
+  `getSmtpConfig()`; usar `smtp.password`, `smtp.from` y `smtp.mail_to`; el guard pasa a
+  `!smtp.host || !smtp.user || !smtp.password || !smtp.mail_to`. `smtp.from` equivale a `SMTP_USER`
+  porque `MAIL_FROM` se eliminó.
+- **3.4.6 Quitar de `DESTINO/nuxt.config.ts`** el bloque `runtimeConfig.smtp` y `runtimeConfig.mailTo`.
+  `env.ts` pasa a ser la única fuente de configuración del servidor. En el `.env` local, renombrar
+  `NUXT_SMTP_*` → `SMTP_*` y `NUXT_MAIL_TO` → `MAIL_TO`: `runtimeConfig` ya no las mapea.
+- **3.4.7 Verificación:**
+  ```powershell
+  pnpm typecheck
+  pnpm build
+  git grep -n "useRuntimeConfig\|runtimeConfig" -- server nuxt.config.ts   # sin resultados
+  ```
+  Arrancar con `SMTP_PORT=abc` debe fallar al inicio con `Invalid environment variables` y el
+  detalle de Zod (`path: ['SMTP_PORT']`); con valores válidos debe arrancar normal (verificado con
+  Nuxt 4.6.4 / Nitro 2.13.6: arranca y `/api/ubigeo/departamentos` responde 200).
+- **3.4.8 Si falla:** si Nuxt no reconoce `defineNitroPlugin`, importarlo desde
+  `nitropack/runtime`. Si el build falla por `NODE_ENV`, revisar que `.env` no tenga un valor fuera
+  de `development`, `production` o `test`.
+- **3.4.9 Justificación de la excepción #2:** el commit toca 7 archivos y ~30 líneas entre
+  `package.json`, `.env.example`, el handler, `nuxt.config.ts`, `env.ts` (adaptado, sin
+  `MAIL_FROM`/CORS) y el plugin. Alternativa descartada: dejar `runtimeConfig` sin validar permite arrancar con
+  `SMTP_PORT=abc` y fallar recién en el primer envío.
+
 #### Cierre del día
 
-- **3.4.1 Checks:** `pnpm typecheck`, `pnpm lint`. Sin Prettier: D3 es viernes (§0.7).
-- **3.4.2 Commits:**
+- **3.5.1 Checks:** `pnpm typecheck`, `pnpm build`, `pnpm lint`. Sin Prettier: D3 es viernes (§0.7).
+- **3.5.2 Commits:**
   ```text
   CCIP-006 (refactor): move SMTP config to env variables
   CCIP-007 (fix): escape HTML with escape-html library
   CCIP-008 (refactor): add centralized logger
+<<<<<<< HEAD
+  CCIP-009 (feat): validate env at startup
+=======
+>>>>>>> adc9428673d71e7fd1bef4dc125cadadaa5bea06
   ```
+- **3.5.3 Excepciones:** 2 / 5 usadas en este día (#1 SMTP y #2 entorno validado).
 
 ---
 
-### D4 — Lun 7 dic · Entorno validado y CORS (excepción #2)
+### D4 — Lun 7 dic · Dependencias de logging y tests (sin excepción)
 
-**Objetivo:** que el servidor fallo rápido si falta SMTP y que CORS no sea `*`.
+**Objetivo:** preparar `pino`, `pino-http` y Vitest. La validación de entorno ya se cerró en D3.
 
-#### Paso 4.1 — dependencias (✅ 1 archivo / 6 líneas + lockfile generado)
+#### Paso 4.1 — dependencias de logging (✅ 1 archivo / 3 líneas)
 
-- **4.1.1 Explicación:** `@t3-oss/env-core` + Zod validan `process.env` al arrancar; `pino` y
-  `pino-http` dan logs JSON con request-id; `vitest` da los tests que hoy no existen en DESTINO.
-- **4.1.2 Editar `DESTINO/package.json`, bloque `devDependencies`:**
+- **4.1.1 Explicación:** `pino` y `pino-http` dan logs JSON con request-id. Vitest entra aparte
+  como herramienta de desarrollo.
+- **4.1.2 Editar `DESTINO/package.json`, bloque `dependencies`:**
   ```json
-  "@t3-oss/env-core": "0.13.11",
-  "zod": "4.6.7",
   "pino": "10.4.0",
-  "pino-http": "11.0.0",
-  "vitest": "5.1.2",
+  "pino-http": "11.0.0"
+  ```
+
+#### Paso 4.2 — test runner (✅ 1 archivo / 3 líneas)
+
+- **4.2.1 Explicación:** Vitest ejecuta los tests que hoy no existen en DESTINO.
+- **4.2.2 Editar `DESTINO/package.json`:**
+  ```json
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
   ```
   (Y en `scripts`: `"test": "vitest run"`.)
-- **4.1.3 Comando:**
+
+#### Paso 4.3 — lockfile (⚠ generado)
+
+- **4.3.1 Comando:**
   ```powershell
   pnpm install
   ```
-- **4.1.4 Esperado:** `pnpm-lock.yaml` cambia. Se commitea aparte con `⚠ generado`.
-- **4.1.5 Verificación:** `pnpm --version` debe devolver **12.15.0**, el fijado en el `packageManager` de DESTINO (no el 12.23.0 del fork). Si devuelve otro valor, no ejecutar `pnpm install` hasta corregirlo.
-
-#### Paso 4.2 — `env.ts` (⚠ excepción #2)
-
-- **4.2.1 Explicación:** es el corazón de la configuración; partirlo en dos archivos dejaría un
-  estado intermedio donde el servidor arranca sin validar.
-- **4.2.2 Copiar** `ORIGEN/apps/api/src/config/env.ts` → `DESTINO/server/utils/env.ts`.
-  Ya usa `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`,
-  `MAIL_TO`, `CORS_ORIGINS`, `LOG_LEVEL`: **no hay que renombrar nada**.
-- **4.2.3 Verificación:**
-  ```powershell
-  pnpm exec tsc --noEmit
-  ```
-
-#### Paso 4.3 — CORS (✅ 1 archivo / 1 línea adaptada)
-
-- **4.3.1 Explicación:** el proxy de Nginx hace same-origin; si algún día se sirve la API en otro
-  dominio, se usa allow-list, nunca `*`.
-- **4.3.2 Copiar** `ORIGEN/apps/api/middleware/cors.ts` → `DESTINO/server/middleware/cors.ts`.
-- **4.3.3 Adaptar el import:**
-  ```diff
-  -import { getAllowedOrigins } from '../src/config/env'
-  +import { getAllowedOrigins } from '../utils/env'
-  ```
-- **4.3.4 Verificación:**
-  ```powershell
-  curl -I http://localhost:3000/api/ubigeo/departamentos
-  ```
-  Sin header `Origin`, no debe aparecer `access-control-allow-origin`.
+- **4.3.2 Esperado:** `pnpm-lock.yaml` cambia. Se commitea aparte.
+- **4.3.3 Verificación:** `pnpm --version` debe devolver **12.15.0**, el fijado en el `packageManager` de DESTINO (no el 12.23.0 del fork). Si devuelve otro valor, no ejecutar `pnpm install` hasta corregirlo.
 
 #### Cierre del día
 
@@ -537,10 +578,16 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
   el D8 (§0.7).
 - **4.4.3 Commits:**
   ```text
+<<<<<<< HEAD
+  CCIP-010 (chore): add logging dependencies
+  CCIP-011 (chore): add test runner
+  CCIP-012 (chore): regenerate lockfile
+=======
   CCIP-009 (chore): add validation and logging dependencies
   CCIP-010 (chore): regenerate lockfile after dependencies
   CCIP-011 (feat): validate env at startup (EXCEPTION)
   CCIP-012 (feat): add restrictive CORS middleware
+>>>>>>> adc9428673d71e7fd1bef4dc125cadadaa5bea06
   ```
 
 ---
@@ -600,11 +647,14 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
 - **5.3.1 Crear `DESTINO/server/utils/env.test.ts`:**
   ```ts
   import { describe, expect, it } from 'vitest'
-  import { getAllowedOrigins } from './env'
+  import { getSmtpConfig } from './env'
 
-  describe('getAllowedOrigins', () => {
-    it('separa y limpia orígenes', () => {
-      expect(getAllowedOrigins()).toEqual([])
+  describe('getSmtpConfig', () => {
+    it('normaliza puerto, secure y remitente', () => {
+      const config = getSmtpConfig()
+      expect(typeof config.port).toBe('number')
+      expect(typeof config.secure).toBe('boolean')
+      expect(config.from).toBe(config.user)
     })
   })
   ```
@@ -861,7 +911,7 @@ validación de entorno, escapeo de HTML con `escape-html` (npm), `/health`, `pin
 #### Paso 9.2 — `package.json` de la API (📦 1 archivo / 37 líneas)
 
 - **9.2.1 Copiar** `ORIGEN/apps/api/package.json`.
-- **9.2.2 Verificar** que `name` sea `@ccxp/api` y que las dependencias ya estén en el lockfile D4.
+- **9.2.2 Verificar** que `name` sea `@ccxp/api` y que las dependencias ya estén en el lockfile D3/D4.
 - **9.2.3 Comando:** `pnpm install`.
 
 #### Paso 9.3 — mover handlers (📦 5 renames)
@@ -1081,8 +1131,10 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   infraestructura. Esto es lo que permite testear sin SMTP.
 - **12.1.2 Comando:** copiar `ORIGEN/apps/api/src/container.ts` y `ORIGEN/apps/api/src/index.ts` a
   `DESTINO/apps/api/src/`.
-- **12.1.3 Esperado:** `getSmtpConfig()` lee `SMTP_*` (D4); `ContactService` y `UbigeoService` se
-  construyen aquí; `closeServices()` cierra el transporter.
+- **12.1.3 Esperado:** `getSmtpConfig()` lee `SMTP_*` (D3); `ContactService` y `UbigeoService` se
+  construyen aquí; `closeServices()` cierra el transporter. El `container.ts` del fork usa
+  `to: smtpConfig.to`; en DESTINO el campo se llama `mail_to`, así que adaptar esa línea
+  (`to: smtpConfig.mail_to`).
 - **12.1.4 Verificación:** `pnpm --filter @ccxp/api typecheck`.
 - **12.1.5 Si falla:** si el contenedor importa `@ccxp/config`, verificar que D6 copió
   `packages/config` y que `pnpm install` resolvió el workspace.
@@ -1144,8 +1196,8 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   ```
 - **12.3.3 Esperado:** 1 archivo nuevo + 2 renames; `git diff --cached --name-status` muestra `R`.
 - **12.3.4 Verificación:** `pnpm test` y `curl -I http://localhost:3001/` → aparece `x-request-id`.
-- **12.3.5 Si falla:** `getAllowedOrigins` ahora se importa desde `./config/env`; ajustar el CORS
-  movido en D4 si quedó apuntando a `../utils/env`.
+- **12.3.5 Si falla:** revisar que `getSmtpConfig` se importe desde `./config/env` después de los
+  renames.
 
 #### Cierre del día
 
