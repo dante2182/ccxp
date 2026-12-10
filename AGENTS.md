@@ -74,7 +74,9 @@ Ubicación: `F:\ccip\nuevProj\ccxp\proyectos.md` (desde el destino, `../ccxp/pro
 3. **5 excepciones en total**: 2 en D3 (ya usadas), 1 en D6, 1 en D13, 1 en D14. Cada excepción se
    anota en el commit/PR como `⚠ EXCEPCIÓN: <motivo>. Archivos: <n>. Líneas: <n>.`.
 4. **`lint` y Prettier solo los lunes** o cuando el usuario lo indique: `pnpm lint`, `pnpm format`
-   y `pnpm format:check`. Ningún otro día (§0.7).
+   y `pnpm format:check`. Ningún otro día (§0.7). Cuando se ejecuten, **todos los arreglos de
+   lint/formato van en un único commit `(format)`**, separado del trabajo funcional del día, para
+   que el encargado los revise sin ruido.
 5. **Merge sin squash** para conservar los commits pequeños; después del PR **no force-push** (los
    ajustes de review son commits nuevos).
 6. Antes de pedir review: `typecheck`, `test`, `build`; `lint` y formato solo si es lunes o el
@@ -130,7 +132,8 @@ estado.
 
 ### Al cerrar el día (o cuando el usuario lo pida)
 
-1. Ejecutar y registrar el smoke y los checks del día; `lint`/`format` solo si es lunes o se avisó.
+1. Ejecutar y registrar el smoke y los checks del día; `lint`/`format` solo si es lunes o se avisó,
+   y en ese caso en un **único commit `(format)`**.
 2. Actualizar `proyectos.md`: estado del día, commits (`N archivos / L líneas`), excepciones
    acumuladas, checks, smoke y registro diario (§4 del runbook).
 3. Mover lo no implementado a `## 7. Diferidos por día` con `DIF-NNN`.
@@ -147,6 +150,7 @@ estado.
 - No copiar lockfiles del fork; se regeneran con `pnpm install`.
 - No inventar dominio productivo: dejar el placeholder y anotarlo.
 - No ejecutar `lint` ni Prettier fuera de lunes, salvo que el usuario lo pida.
+- No mezclar arreglos de lint/formato con commits de código: van en un solo commit `(format)`.
 - No usar `ccxp - copia`.
 - No descartar tareas en silencio.
 
