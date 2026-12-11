@@ -62,6 +62,11 @@ Símbolos: `✅` cumple la regla · `⚠` excepción documentada · `📦` copia
 7. Después de abrir el PR, **no force-push**: los ajustes de review son commits nuevos.
 8. Antes de pedir review: `typecheck`, `test`, `build`. `lint` y `format`/`format:check` solo se
    ejecutan en lunes o cuando se avise (§0.7).
+9. **La descripción del PR va en español y autocontenida** (§0.4). El revisor no debe preguntar
+   nada: cada commit lleva su **qué, por qué ahora, qué habilita y nota para el revisor**. Al
+   crearlo se registra **número y URL** en §1.1, en la sección del día y en el registro diario.
+10. Toda instalación usa **`corepack pnpm`** (12.15.0, la de `packageManager`), nunca el `pnpm`
+    global. El lockfile regenerado va en **commit propio**, separado del `package.json`.
 
 ### 0.4 Plantillas
 
@@ -89,13 +94,40 @@ revisión manual (la empresa revisa a mano y pregunta el porqué de cada decisi�
 ```text
 Título: Port CCIP · Día NN
 Base: dev ← port/dia-NN
-Cuerpo:
-- Ítems: ...
-- Commits: CCIP-NNN, ...
-- Excepciones usadas: N / 5
-- Checks: ✅ typecheck / lint / test / build · format solo si es lunes (§0.7)
-- Evidencia: <curl o captura>
+
+## Port CCIP · Día NN — <título corto>
+
+### Resumen
+<alcance del día y qué NO cambia en runtime / rutas / contratos>
+
+### Cambios, uno por uno
+
+#### N. CCIP-NNN — <título> (<n> archivos / <n> líneas)
+- Qué cambió: ...
+- Por qué ahora: ...
+- Qué habilita: ...
+- Para el revisor: ...
+
+### Commits
+<table: hash · asunto · archivos/líneas>
+
+### Cómo verificar
+<comandos ejecutables>
+
+### Checks ejecutados
+- ✅/⏸️ typecheck · lint · test · build · format (con el motivo del ⏸️)
+
+### Excepciones
+<N> / 5
+
+### Notas para el revisor
+<qué no cambia todavía, riesgos, si hubo CI o checks locales>
 ```
+
+El asunto es `Port CCIP · Día NN`. El cuerpo va **en español**, explica **qué, por qué ahora, qué
+habilita y nota para el revisor** de cada commit, y se publica al abrir el PR (`--body-file`), no
+después. Creado el PR: verificar `base=dev`, los commits del día y `mergeable` con
+`gh pr view <n> --json baseRefName,headRefName,commits,files,mergeable`.
 
 ### 0.5 Cómo contar las líneas (clave para no romper el acuerdo)
 
@@ -157,6 +189,41 @@ Reglas:
    commit.
 5. Todos los arreglos de `lint` y formato van en un **único commit `(format)`**, separado del
    trabajo funcional del día, para que la revisión manual no mezcle ruido con cambios reales.
+
+### 0.8 Notas de herramienta (Windows / PowerShell)
+
+Aprendidas en la ejecución real del D4; evitan bloqueos que no tienen que ver con el port.
+
+1. **Cuerpos de commit:** usar comillas **simples**.
+
+   ```powershell
+   git commit -m 'CCIP-NNN (chore): ...' -m 'What: ...' -m 'Why now: ...'
+   ```
+
+   Con comillas dobles, PowerShell interpreta `"`, `(`, `$` y `git` recibe varios pathspecs
+   (`error: pathspec 'No' did not match any file(s)`), dejando el commit sin crear.
+
+2. **Versión de pnpm:** verificar antes de instalar.
+
+   ```powershell
+   corepack pnpm --version   # debe ser 12.15.0 (la de packageManager)
+   ```
+
+   El `pnpm` global de la máquina es 12.23.0 y regeneraría el lockfile con otra resolución.
+
+3. **`gh` puede estar con la cuenta equivocada.** El push funciona por SSH (`aalfaroCcip`) aunque
+   `gh auth status` muestre otra cuenta sin acceso a la org, y entonces la API responde 404:
+
+   ```powershell
+   gh api repos/CCIP-CONPROCCO/ccip-website --jq .full_name   # 404 = cuenta incorrecta
+   ```
+
+   Solución: `gh auth login` con la cuenta dueña del SSH, o un **PAT temporal** usado solo como
+   `$env:GH_TOKEN` en el comando del PR. El token **nunca** se escribe en archivos, `.env`, commits
+   ni en este runbook, y se revoca al terminar.
+
+4. **Los checks son locales:** el repo no tiene CI, así que `typecheck`/`build` deben quedar verdes
+   y registrados en el PR antes de pedir revisión.
 
 ---
 
@@ -1492,7 +1559,9 @@ Esperado: un array JSON de provincias, igual que en `dev`.
 **Cerradas:** documento en el fork · ≤15 líneas adaptadas con 5 excepciones · backend primero ·
 merge sin squash · ramas encadenadas `port/dia-NN` · variables `SMTP_*` · `lint`/formato solo los
 lunes o aviso (§0.7) y en un único commit `(format)` · cuerpo de commit explicado (qué / por qué
-ahora / qué habilita) para revisión manual · push confirmado.
+ahora / qué habilita) para revisión manual · **descripción de PR en español con el mismo desglose
+por commit** (§0.4/§0.3.9) · **`corepack pnpm` y lockfile en commit propio** (§0.8.2) ·
+**registrar número y URL del PR en el runbook** · push confirmado.
 
 **Riesgos vigilados:**
 

@@ -102,6 +102,36 @@ Ubicación: `F:\ccip\nuevProj\ccxp\proyectos.md` (desde el destino, `../ccxp/pro
    implementación, no solo el qué, para que el revisor entienda la decisión sin preguntar.
    Sin `Co-authored-by`. `tipo` ∈ `refactor` · `feat` · `fix` · `test` · `docs` · `chore` · `format`.
 8. **Nada se descarta en silencio** (ver §6).
+9. **La descripción del PR va en español y es autocontenida.** El revisor no debe preguntar nada:
+   el cuerpo repite, por cada commit, **qué cambió, por qué ahora, qué habilita y una nota para el
+   revisor**, más tabla de commits (hash · asunto · archivos/líneas), comandos de verificación,
+   checks ejecutados, excepciones acumuladas y qué **no** cambia todavía. Plantilla:
+
+   ```text
+   ## Port CCIP · Día NN — <título corto>
+
+   ### Resumen            <alcance del día y qué no cambia en runtime>
+   Base: dev ← port/dia-NN
+
+   ### Cambios, uno por uno
+   #### N. CCIP-NNN — <título> (<n> archivos / <n> líneas)
+   - Qué cambió: ...
+   - Por qué ahora: ...
+   - Qué habilita: ...
+   - Para el revisor: ...
+
+   ### Commits             <tabla: hash · asunto · archivos/líneas>
+   ### Cómo verificar      <comandos ejecutables>
+   ### Checks ejecutados   <✅/⏸️ por check y su motivo>
+   ### Excepciones         <N / 5>
+   ### Notas para el revisor
+   ```
+
+   El asunto del PR es `Port CCIP · Día NN`. Al crearlo, **registrar número y URL** en
+   `proyectos.md` (§1, sección del día y registro diario) y en §4 de este archivo.
+10. **Instalación y lockfile.** Toda instalación usa `corepack pnpm`, nunca el `pnpm` global, para
+    respetar la versión de `packageManager` (12.15.0). El lockfile regenerado va en **commit
+    propio** (`CCIP-013`), separado de las declaraciones del `package.json`.
 
 ---
 
@@ -157,7 +187,27 @@ estado.
 2. Actualizar `proyectos.md`: estado del día, commits (`N archivos / L líneas`), excepciones
    acumuladas, checks, smoke y registro diario (§4 del runbook).
 3. Mover lo no implementado a `## 7. Diferidos por día` con `DIF-NNN`.
-4. Actualizar §4 de este archivo (estado actual).
+4. **Subir la rama y abrir el PR** contra `dev` con la descripción en español (§5.9). Verificar
+   después con `gh pr view <n> --json baseRefName,headRefName,commits,files,mergeable` que la base
+   sea `dev`, que estén los commits del día y que diga `MERGEABLE`.
+5. Registrar el número y la URL del PR en `proyectos.md` (encabezado, tabla §1.1, sección del día y
+   registro diario) y en §4 de este archivo, en un **commit de docs** aparte.
+6. Actualizar §4 de este archivo (estado actual).
+
+### Notas de herramienta (PowerShell en Windows)
+
+- **Cuerpos de commit:** usar **comillas simples** (`git commit -m '...'`). Con comillas dobles,
+  PowerShell interpreta `"`, `(`, `$` y parte el texto; `git` recibe varios pathspecs y falla.
+- **`gh` y cuentas:** `gh auth status` puede mostrar una cuenta sin acceso a la org
+  (`adab-code`) aunque el push funcione por SSH (`aalfaroCcip`). Verificar antes de crear el PR:
+  ```powershell
+  gh api repos/CCIP-CONPROCCO/ccip-website --jq .full_name   # 404 = cuenta equivocada
+  ```
+  Si da 404, pedir al usuario un **PAT temporal** de la cuenta correcta (fine-grained: repo
+  `CCIP-CONPROCCO/ccip-website`, `Contents: RW` + `Pull requests: RW`) y usarlo solo como
+  `$env:GH_TOKEN` en esos comandos. **Nunca** escribirlo en archivos, `.env`, commits ni en el
+  runbook; al terminar, pedir su revocación.
+- **Version de pnpm:** `corepack pnpm --version` debe devolver `12.15.0`. Si no, no instalar.
 
 ---
 
@@ -173,6 +223,11 @@ estado.
 - No mezclar arreglos de lint/formato con commits de código: van en un solo commit `(format)`.
 - No usar `ccxp - copia`.
 - No descartar tareas en silencio.
+- No pegar tokens ni credenciales en archivos, `.env`, commits o en el runbook: solo como variable
+  de entorno efímera, y pedir su revocación al terminar.
+- No usar el `pnpm` global (12.23.0) para instalar: siempre `corepack pnpm` (12.15.0).
+- No abrir el PR sin la descripción en español del §5.9, ni cerrar el día sin registrar su número y
+  URL en `proyectos.md`.
 
 ---
 
