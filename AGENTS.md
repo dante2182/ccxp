@@ -81,7 +81,8 @@ Ubicación: `F:\ccip\nuevProj\ccxp\proyectos.md` (desde el destino, `../ccxp/pro
   - D3: SMTP por entorno + escape HTML + logger + validación de entorno al arranque.
   - D4: pino/pino-http, Vitest y lockfile (PR #7 mergeado como `c54fade`).
 - **D5 ejecutado** el 2026-12-11 en `port/dia-05` (`CCIP-014`…`CCIP-016`: `/api/health`, hook de
-  shutdown y primer test). Rama lista para subir; PR pendiente de abrir.
+  shutdown y primer test). Rama subida y **PR #8 abierto** hacia `dev`
+  (https://github.com/CCIP-CONPROCCO/ccip-website/pull/8, `MERGEABLE`, pendiente de revisión).
 - Checks D5: `typecheck` ✅, `test` ✅ (1 test), `build` ✅; `lint`/`format` no aplican (viernes).
 - Próxima rama: `port/dia-06`, desde `port/dia-05`.
 - Excepciones usadas: **2 / 5** (ambas del D3).

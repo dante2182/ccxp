@@ -258,7 +258,7 @@ Aprendidas en la ejecución real del D4; evitan bloqueos que no tienen que ver c
 | `dev` = `c54fade`          | DESTINO | D1–D4 mergeados (PR #4, #5, #6, #7)       | Base de `port/dia-05`.   |
 | `port/dia-03` = `8425184`  | DESTINO | CCIP-006…CCIP-010; árbol idéntico a `dev` | Base de `port/dia-04`.   |
 | `port/dia-04` = `e8f00e3`  | DESTINO | CCIP-011…CCIP-013; mergeado por PR #7     | Base de `port/dia-05`.   |
-| `port/dia-05` = `fc57024`  | DESTINO | CCIP-014…CCIP-016; PR pendiente           | Cierre del D5.           |
+| `port/dia-05` = `fc57024`  | DESTINO | CCIP-014…CCIP-016; PR #8 abierto           | Cierre del D5.           |
 | `main`                     | ORIGEN  | Fork con runbook y `AGENTS.md`            | Fuente de copias.        |
 
 **Dato clave:** el árbol del primer commit del fork (`8f3b0ee`, tree `0dd4002…`) es idéntico al de
@@ -717,8 +717,8 @@ abierto hacia `dev` (https://github.com/CCIP-CONPROCCO/ccip-website/pull/7).
 
 **Objetivo:** darle a Compose/PM2 una señal de vida y cerrar recursos limpio.
 
-**Estado:** ejecutado el **2026-12-11** en `port/dia-05` (commits `CCIP-014`…`CCIP-016`); PR pendiente
-de abrir.
+**Estado:** ejecutado el **2026-12-11** en `port/dia-05` (commits `CCIP-014`…`CCIP-016`); PR #8
+abierto en https://github.com/CCIP-CONPROCCO/ccip-website/pull/8.
 
 #### Preparación
 
@@ -1569,7 +1569,7 @@ Esperado: un array JSON de provincias, igual que en `dev`.
 
 ### Día 05 — 2026-12-11
 
-- PR: pendiente de crear (se registra al abrirlo)
+- PR: #8 — https://github.com/CCIP-CONPROCCO/ccip-website/pull/8 (base `dev`, estado OPEN, `MERGEABLE`)
 - Rama: `port/dia-05` → `dev`
 - Subpasos ejecutados: 5.1, 5.2 y 5.3 completos; smoke sobre el build.
 - Commits:
@@ -1580,7 +1580,7 @@ Esperado: un array JSON de provincias, igual que en `dev`.
 - Excepciones acumuladas: 2 / 5
 - Checks: typecheck ✅ · lint ☐ (viernes, no aplica) · test ✅ (1) · build ✅ · format ☐ (no aplica)
 - Smoke: `GET /api/health` → 200 `{"status":"ok","uptime":…,"version":"1.0.0"}` (build en `PORT=3005`)
-- Estado: Abierto (PR pendiente)
+- Estado: Abierto (PR #8 en revisión)
 - Novedades / bloqueos: los curls del runbook apuntaban a `/health`; en Nuxt `server/api/*` se
   expone bajo `/api`, así que la ruta real es `/api/health` y se corrigió el runbook. La verificación
   manual del log de shutdown con Ctrl+C queda diferida (`DIF-010`) porque en Windows no se puede
