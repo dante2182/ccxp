@@ -255,9 +255,10 @@ Aprendidas en la ejecución real del D4; evitan bloqueos que no tienen que ver c
 | Ref                        | Repo    | Estado                                    | Uso                      |
 | -------------------------- | ------- | ----------------------------------------- | ------------------------ |
 | `main` = `dd28ab9`         | DESTINO | 24 ene, npm, sin tooling                  | **No se usa**.           |
-| `dev` = `d335180`          | DESTINO | D1–D3 mergeados (PR #4, #5, #6)           | Base de `port/dia-04`.   |
+| `dev` = `c54fade`          | DESTINO | D1–D4 mergeados (PR #4, #5, #6, #7)       | Base de `port/dia-05`.   |
 | `port/dia-03` = `8425184`  | DESTINO | CCIP-006…CCIP-010; árbol idéntico a `dev` | Base de `port/dia-04`.   |
-| `port/dia-04` = `e8f00e3`  | DESTINO | CCIP-011…CCIP-013; PR #7 abierto          | Cierre del D4.           |
+| `port/dia-04` = `e8f00e3`  | DESTINO | CCIP-011…CCIP-013; mergeado por PR #7     | Base de `port/dia-05`.   |
+| `port/dia-05` = `fc57024`  | DESTINO | CCIP-014…CCIP-016; PR pendiente           | Cierre del D5.           |
 | `main`                     | ORIGEN  | Fork con runbook y `AGENTS.md`            | Fuente de copias.        |
 
 **Dato clave:** el árbol del primer commit del fork (`8f3b0ee`, tree `0dd4002…`) es idéntico al de
@@ -716,6 +717,9 @@ abierto hacia `dev` (https://github.com/CCIP-CONPROCCO/ccip-website/pull/7).
 
 **Objetivo:** darle a Compose/PM2 una señal de vida y cerrar recursos limpio.
 
+**Estado:** ejecutado el **2026-12-11** en `port/dia-05` (commits `CCIP-014`…`CCIP-016`); PR pendiente
+de abrir.
+
 #### Preparación
 
 - **5.0.1 Comando:**
@@ -743,12 +747,15 @@ abierto hacia `dev` (https://github.com/CCIP-CONPROCCO/ccip-website/pull/7).
   }))
   ```
 - **5.1.4 Esperado:** JSON con tres claves.
-- **5.1.5 Verificación:** `curl http://localhost:3000/health`.
+- **5.1.5 Verificación:** `curl http://localhost:3000/api/health`.
+- **5.1.6 Nota:** en Nuxt, `server/api/*` se expone bajo el prefijo `/api`; la ruta efectiva es
+  `/api/health`. Se conserva el archivo del mapeo y se corrige la URL de verificación.
 
-#### Paso 5.2 — shutdown (✅ 1 archivo / 13 líneas)
+#### Paso 5.2 — shutdown (✅ 2 archivos / 11 líneas)
 
 - **5.2.1 Explicación:** Nitro ya intercepta `SIGTERM`; aquí solo cerramos lo que nosotros abrimos
-  (en este momento, nada; más adelante el transporter de correo).
+  (en este momento, nada; más adelante el transporter de correo). El logger actual solo expone
+  `error`; se añade `info` (3 líneas) para que el cierre use el mismo canal en vez de crear otro.
 - **5.2.2 Crear `DESTINO/server/plugins/shutdown.ts`:**
   ```ts
   import { defineNitroPlugin } from 'nitropack/runtime'
@@ -786,7 +793,7 @@ abierto hacia `dev` (https://github.com/CCIP-CONPROCCO/ccip-website/pull/7).
 - **5.4.1 Smoke:**
   ```powershell
   pnpm dev
-  curl http://localhost:3000/health
+  curl http://localhost:3000/api/health
   ```
 - **5.4.2 Commits:** `CCIP-014` health, `CCIP-015` shutdown, `CCIP-016` test env.
 
@@ -1496,7 +1503,7 @@ Esperado: un array JSON de provincias, igual que en `dev`.
   curl http://localhost:3000/proyectos
   curl http://localhost:3000/api/ubigeo/departamentos
   curl http://localhost:3000/api/v1/ubigeo/departamentos
-  curl http://localhost:3000/health
+  curl http://localhost:3000/api/health
   curl http://localhost:3000/sitemap.xml
   curl http://localhost:3000/robots.txt
   ```
@@ -1555,10 +1562,30 @@ Esperado: un array JSON de provincias, igual que en `dev`.
 - Excepciones acumuladas: 2 / 5
 - Checks: typecheck ✅ · lint ☐ (no aplica) · test ☐ (sin tests hasta D5) · build ✅ · format ☐ (no aplica)
 - Smoke: no aplica (sin cambios de rutas)
-- Estado: Abierto (PR #7 en revisión)
+- Estado: Mergeado (PR #7, merge `c54fade`)
 - Novedades / bloqueos: PR #7 creado con PAT de `aalfaroCcip` (la sesión de `gh` estaba con
   `adab-code`, sin acceso a la org; se resolvió con `GH_TOKEN` temporal). Instalación con pnpm
   12.15.0 vía Corepack. Sin CI en el repo: los checks son locales.
+
+### Día 05 — 2026-12-11
+
+- PR: pendiente de crear (se registra al abrirlo)
+- Rama: `port/dia-05` → `dev`
+- Subpasos ejecutados: 5.1, 5.2 y 5.3 completos; smoke sobre el build.
+- Commits:
+  - `CCIP-014` `(feat): add health endpoint` — 2 archivos / 9 líneas ✅
+  - `CCIP-015` `(feat): log clean shutdown` — 2 archivos / 11 líneas ✅
+  - `CCIP-016` `(test): cover SMTP env normalization` — 1 archivo / 11 líneas ✅
+- Origen: `52b25b1:apps/api/routes/health.ts`, `52b25b1:apps/api/src/config/env.test.ts`
+- Excepciones acumuladas: 2 / 5
+- Checks: typecheck ✅ · lint ☐ (viernes, no aplica) · test ✅ (1) · build ✅ · format ☐ (no aplica)
+- Smoke: `GET /api/health` → 200 `{"status":"ok","uptime":…,"version":"1.0.0"}` (build en `PORT=3005`)
+- Estado: Abierto (PR pendiente)
+- Novedades / bloqueos: los curls del runbook apuntaban a `/health`; en Nuxt `server/api/*` se
+  expone bajo `/api`, así que la ruta real es `/api/health` y se corrigió el runbook. La verificación
+  manual del log de shutdown con Ctrl+C queda diferida (`DIF-010`) porque en Windows no se puede
+  entregar SIGINT a un proceso en segundo plano; el hook compila y el servidor arranca. `DIF-001`
+  cerrado con la decisión de mantener `Origen: <hash>:<ruta>` sin nombrar repositorio.
 
 ---
 
@@ -1625,15 +1652,16 @@ menciona en nada del destino · push confirmado.
 
 | ID  | Día / ref | Desviación u observación | Tipo | Prioridad | Ventana | Estado | Porqué actual / qué habilita |
 | --- | --------- | ------------------------ | ---- | --------- | ------- | ------ | ---------------------------- |
-| DIF-001 | D4 (`CCIP-011`…`013`) | `Origen: <hash>:<ruta>` de los commits D1–D4 apunta a hashes que el evaluador de `ccip-website` no puede resolver y, si pregunta, obliga a nombrar al repo guía. | proceso | media | D5–D7 | abierto | Hoy no se cambió para no romper la trazabilidad de los commits ya mergeados (D1–D3) ni del PR #7 abierto; reescribir el historial exigiría force-push, prohibido. Al implementarse (formato de origen opaco desde el D5) los commits del destino quedan autosuficientes y auditables sin exponer el repo guía (§0.9). |
+| DIF-001 | D4 (`CCIP-011`…`013`) | `Origen: <hash>:<ruta>` de los commits D1–D4 apunta a hashes que el evaluador de `ccip-website` no puede resolver y, si pregunta, obliga a nombrar al repo guía. | proceso | media | D5–D7 | cerrado (D5, docs) | Se mantiene `Origen: <hash>:<ruta>` sin nombre ni URL: el hash es opaco y no identifica al repo guía; si preguntan, la respuesta estándar es "referencia interna del equipo, no pública". Reescribir D1–D4 exigiría force-push (prohibido) y no aporta al evaluador, que ya tiene qué / por qué / qué habilita en cada cuerpo. |
+| DIF-010 | D5 (`CCIP-015`) | No se verificó en consola el log `shutdown complete` al cortar con Ctrl+C: en Windows no se puede entregar SIGINT a un proceso en segundo plano desde el shell de automatización. | verificación | baja | D13 | abierto | El hook compila, se registra al arrancar y el build pasa; falta verlo en un cierre real. Al probarlo bajo Compose/Linux se confirma que Nitro ejecuta `close` antes de salir y que el mensaje sale por el logger sin retrasar el apagado. |
 
 ### 7.3 Ventana de implementación (resumen)
 
 | Ventana      | Diferidos | Acción                                                |
 | ------------ | --------- | ----------------------------------------------------- |
-| D5–D7        | DIF-001   | Definir el formato de origen opaco (sin nombrar el repo guía) y usarlo desde el D5. |
+| D5–D7        | —         | DIF-001 cerrado en D5: se conserva el formato opaco.  |
 | D8           | —         | Formato centralizado (`pnpm format` + `format:check`). |
-| D9–D13       | —         | Revisar si aparece deuda técnica al mover `apps/*`.    |
+| D9–D13       | DIF-010   | Confirmar el log de shutdown en un cierre real (D13).  |
 | D14 / Fase 4 | —         | Cerrar los `DIF-NNN` abiertos.                         |
 
 ### 7.4 Plantilla para nuevas entradas

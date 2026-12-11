@@ -73,25 +73,24 @@ Ubicación: `F:\ccip\nuevProj\ccxp\proyectos.md` (desde el destino, `../ccxp/pro
 
 > Actualizar esta sección al cerrar cada día (fecha + día + rama/merge).
 
-- **Corte: 2026-12-10.**
-- **D1, D2 y D3 cerrados y mergeados en `origin/dev`** (PR #6, merge `d335180`; commits
-  `CCIP-002`…`CCIP-010`).
+- **Corte: 2026-12-11.**
+- **D1–D4 cerrados y mergeados en `origin/dev`** (PR #4…#7; merge del D4 `c54fade`; commits
+  `CCIP-002`…`CCIP-013`).
   - D1: `.gitattributes` LF + puerto de depuración 3000.
   - D2: `.prettierignore` para workspaces + tipado de ubigeo sin `any`.
   - D3: SMTP por entorno + escape HTML + logger + validación de entorno al arranque.
-- **D4 ejecutado** el 2026-12-10 en `port/dia-04` (`CCIP-011`…`CCIP-013`: pino, pino-http, Vitest
-  y lockfile). Rama subida y **PR #7 abierto** hacia `dev`
-  (https://github.com/CCIP-CONPROCCO/ccip-website/pull/7, `MERGEABLE`, pendiente de revisión).
-- Checks D4: `typecheck` ✅ y `build` ✅; `lint`/`format` no aplican (jueves) y `test` aún no tiene
-  archivos (el primero llega en D5).
-- Próxima rama: `port/dia-05`, desde `port/dia-04`.
+  - D4: pino/pino-http, Vitest y lockfile (PR #7 mergeado como `c54fade`).
+- **D5 ejecutado** el 2026-12-11 en `port/dia-05` (`CCIP-014`…`CCIP-016`: `/api/health`, hook de
+  shutdown y primer test). Rama lista para subir; PR pendiente de abrir.
+- Checks D5: `typecheck` ✅, `test` ✅ (1 test), `build` ✅; `lint`/`format` no aplican (viernes).
+- Próxima rama: `port/dia-06`, desde `port/dia-05`.
 - Excepciones usadas: **2 / 5** (ambas del D3).
-- Diferidos abiertos: **1** — `DIF-001` (el `Origen: <hash>:<ruta>` de D1–D4 no es resoluble por el
-  evaluador; formato opaco a definir en D5–D7).
+- Diferidos abiertos: **1** — `DIF-010` (verificar el log de shutdown en un cierre real; ventana
+  D13). `DIF-001` cerrado en D5: se mantiene `Origen: <hash>:<ruta>` sin nombrar repositorio.
 - Reglas vigentes desde el 2026-12-10: §2.1 (opacidad del repo guía, espejo de `proyectos.md`
   §0.9).
-- El calendario del runbook quedó desfasado (D4 estaba previsto para el 7 dic). Registrar la
-  **fecha real** de ejecución en el registro diario.
+- El calendario del runbook quedó desfasado (D4 estaba previsto para el 7 dic; D5 para el 9 dic).
+  Registrar la **fecha real** de ejecución en el registro diario.
 - **No avanzar al día siguiente sin instrucción explícita del usuario.**
 
 ---
