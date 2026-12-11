@@ -34,6 +34,29 @@ Equipo: **Dante** y **aalfaro** (2 devs).
 
 ---
 
+## 2.1 Opacidad del repo guía (regla dura)
+
+`ccxp` está alojado en **otro repositorio**, interno del equipo. El evaluador revisa **solo**
+`CCIP-CONPROCCO/ccip-website` y **no sabe ni debe saber** que `ccxp` existe. Nada de lo que llega al
+destino puede revelarlo:
+
+- Nunca escribir `ccxp`, `dante2182/ccxp`, la URL de su remoto, rutas exclusivas del fork
+  (`apps/api/...`) ni expresiones como “fork de referencia”, “guía”, “proyecto fuente” o
+  “repositorio origen”.
+- Aplica a **todo** lo que vive en el destino: asunto y cuerpo de los **commits**, **PR** (título,
+  descripción, comentarios), **código** (comentarios, TSDoc, `TODO`), `README`, `.env.example`,
+  nombres de rama y mensajes de revisión. Tampoco se suben `AGENTS.md` ni `proyectos.md`.
+- La numeración de días (`D4`, `D12`), el prefijo `CCIP-NNN` y la palabra “port” **sí** pueden
+  aparecer: son el plan interno del proyecto y no identifican al repo guía.
+- `Origen: <hash>:<ruta>` se mantiene, pero **sin** nombre ni URL de repositorio. Si preguntan por
+  el hash: *“referencia a un repositorio interno del equipo, no público”*. No se amplía (ver
+  `DIF-001`).
+- Si algo solo se explica nombrando `ccxp`, se reformula en términos del destino o se registra como
+  diferido.
+- El runbook `proyectos.md` replica esta regla en §0.9; ambos deben decir lo mismo.
+
+---
+
 ## 3. Documento de control: `proyectos.md`
 
 Ubicación: `F:\ccip\nuevProj\ccxp\proyectos.md` (desde el destino, `../ccxp/proyectos.md`).
@@ -63,6 +86,10 @@ Ubicación: `F:\ccip\nuevProj\ccxp\proyectos.md` (desde el destino, `../ccxp/pro
   archivos (el primero llega en D5).
 - Próxima rama: `port/dia-05`, desde `port/dia-04`.
 - Excepciones usadas: **2 / 5** (ambas del D3).
+- Diferidos abiertos: **1** — `DIF-001` (el `Origen: <hash>:<ruta>` de D1–D4 no es resoluble por el
+  evaluador; formato opaco a definir en D5–D7).
+- Reglas vigentes desde el 2026-12-10: §2.1 (opacidad del repo guía, espejo de `proyectos.md`
+  §0.9).
 - El calendario del runbook quedó desfasado (D4 estaba previsto para el 7 dic). Registrar la
   **fecha real** de ejecución en el registro diario.
 - **No avanzar al día siguiente sin instrucción explícita del usuario.**
@@ -228,6 +255,8 @@ estado.
 - No usar el `pnpm` global (12.23.0) para instalar: siempre `corepack pnpm` (12.15.0).
 - No abrir el PR sin la descripción en español del §5.9, ni cerrar el día sin registrar su número y
   URL en `proyectos.md`.
+- No mencionar `ccxp`, su remoto, su ruta ni el concepto de “fork/guía” en nada que se suba a
+  `ccip-website` (§2.1). Tampoco se suben `AGENTS.md` ni `proyectos.md` al destino.
 
 ---
 
@@ -237,3 +266,5 @@ estado.
 - Cada commit debe poder explicarse a un revisor humano: **qué**, **por qué ahora** y **qué habilita**.
 - Explicar el plan antes de cambios grandes; pedir confirmación para avanzar de día.
 - Citar archivos con su ruta y, cuando aplique, el ID `CCIP-NNN` o `DIF-NNN`.
+- Si el revisor pregunta por un hash de `Origen` o por el origen del trabajo, responder
+  “referencia a un repositorio interno del equipo, no público”, sin nombrar `ccxp` (§2.1).

@@ -67,6 +67,8 @@ Símbolos: `✅` cumple la regla · `⚠` excepción documentada · `📦` copia
    crearlo se registra **número y URL** en §1.1, en la sección del día y en el registro diario.
 10. Toda instalación usa **`corepack pnpm`** (12.15.0, la de `packageManager`), nunca el `pnpm`
     global. El lockfile regenerado va en **commit propio**, separado del `package.json`.
+11. **Opacidad del repo guía** (§0.9): `ccxp` no se menciona en nada que llegue al destino, porque
+    el evaluador no sabe ni debe saber que existe.
 
 ### 0.4 Plantillas
 
@@ -128,6 +130,8 @@ El asunto es `Port CCIP · Día NN`. El cuerpo va **en español**, explica **qu�
 habilita y nota para el revisor** de cada commit, y se publica al abrir el PR (`--body-file`), no
 después. Creado el PR: verificar `base=dev`, los commits del día y `mergeable` con
 `gh pr view <n> --json baseRefName,headRefName,commits,files,mergeable`.
+
+Sin nombres ni URLs del repo guía: el PR es público para el evaluador (§0.9).
 
 ### 0.5 Cómo contar las líneas (clave para no romper el acuerdo)
 
@@ -224,6 +228,23 @@ Aprendidas en la ejecución real del D4; evitan bloqueos que no tienen que ver c
 
 4. **Los checks son locales:** el repo no tiene CI, así que `typecheck`/`build` deben quedar verdes
    y registrados en el PR antes de pedir revisión.
+
+### 0.9 Opacidad del repo guía (regla dura)
+
+`ccxp` vive en **otro repositorio** (interno del equipo). El evaluador revisa **solo**
+`CCIP-CONPROCCO/ccip-website` y **no sabe ni debe saber** que `ccxp` existe.
+
+- Prohibido en el destino: `ccxp`, `dante2182/ccxp`, la URL de su remoto, rutas exclusivas del
+  fork (`apps/api/...`) y fórmulas como “fork de referencia”, “guía”, “proyecto fuente”.
+- Aplica a commits (asunto y cuerpo), PR (título, cuerpo, comentarios), código (comentarios,
+  TSDoc, `TODO`), `README`, `.env.example` y nombres de rama.
+- `AGENTS.md` y `proyectos.md` **no** se copian al destino.
+- Sí pueden aparecer `D4`/`D12`, `CCIP-NNN` y “port”: son el plan interno y no identifican al repo
+  guía.
+- `Origen: <hash>:<ruta>` se mantiene sin nombre ni URL. Si preguntan por el hash:
+  *“referencia a un repositorio interno del equipo, no público”*. No se amplía (ver `DIF-001`).
+- Si algo solo se explica nombrando `ccxp`, se reformula en términos del destino o se registra como
+  diferido.
 
 ---
 
@@ -1561,7 +1582,8 @@ merge sin squash · ramas encadenadas `port/dia-NN` · variables `SMTP_*` · `li
 lunes o aviso (§0.7) y en un único commit `(format)` · cuerpo de commit explicado (qué / por qué
 ahora / qué habilita) para revisión manual · **descripción de PR en español con el mismo desglose
 por commit** (§0.4/§0.3.9) · **`corepack pnpm` y lockfile en commit propio** (§0.8.2) ·
-**registrar número y URL del PR en el runbook** · push confirmado.
+**registrar número y URL del PR en el runbook** · **opacidad del repo guía** (§0.9): `ccxp` no se
+menciona en nada del destino · push confirmado.
 
 **Riesgos vigilados:**
 
@@ -1603,13 +1625,13 @@ por commit** (§0.4/§0.3.9) · **`corepack pnpm` y lockfile en commit propio** 
 
 | ID  | Día / ref | Desviación u observación | Tipo | Prioridad | Ventana | Estado | Porqué actual / qué habilita |
 | --- | --------- | ------------------------ | ---- | --------- | ------- | ------ | ---------------------------- |
-| —   | D4        | Sin diferidos al cierre  | —    | —         | —       | —      | —                            |
+| DIF-001 | D4 (`CCIP-011`…`013`) | `Origen: <hash>:<ruta>` de los commits D1–D4 apunta a hashes que el evaluador de `ccip-website` no puede resolver y, si pregunta, obliga a nombrar al repo guía. | proceso | media | D5–D7 | abierto | Hoy no se cambió para no romper la trazabilidad de los commits ya mergeados (D1–D3) ni del PR #7 abierto; reescribir el historial exigiría force-push, prohibido. Al implementarse (formato de origen opaco desde el D5) los commits del destino quedan autosuficientes y auditables sin exponer el repo guía (§0.9). |
 
 ### 7.3 Ventana de implementación (resumen)
 
 | Ventana      | Diferidos | Acción                                                |
 | ------------ | --------- | ----------------------------------------------------- |
-| D5–D7        | —         | Sin diferidos abiertos.                                |
+| D5–D7        | DIF-001   | Definir el formato de origen opaco (sin nombrar el repo guía) y usarlo desde el D5. |
 | D8           | —         | Formato centralizado (`pnpm format` + `format:check`). |
 | D9–D13       | —         | Revisar si aparece deuda técnica al mover `apps/*`.    |
 | D14 / Fase 4 | —         | Cerrar los `DIF-NNN` abiertos.                         |
