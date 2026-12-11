@@ -57,7 +57,8 @@ Ubicación: `F:\ccip\nuevProj\ccxp\proyectos.md` (desde el destino, `../ccxp/pro
   - D2: `.prettierignore` para workspaces + tipado de ubigeo sin `any`.
   - D3: SMTP por entorno + escape HTML + logger + validación de entorno al arranque.
 - **D4 ejecutado** el 2026-12-10 en `port/dia-04` (`CCIP-011`…`CCIP-013`: pino, pino-http, Vitest
-  y lockfile). Rama subida; **PR pendiente** de revisión/creación.
+  y lockfile). Rama subida y **PR #7 abierto** hacia `dev`
+  (https://github.com/CCIP-CONPROCCO/ccip-website/pull/7, `MERGEABLE`, pendiente de revisión).
 - Checks D4: `typecheck` ✅ y `build` ✅; `lint`/`format` no aplican (jueves) y `test` aún no tiene
   archivos (el primero llega en D5).
 - Próxima rama: `port/dia-05`, desde `port/dia-04`.

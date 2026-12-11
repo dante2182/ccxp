@@ -3,9 +3,9 @@
 > **Documento de control.** ORIGEN: `C:\Users\dante\work\ccxp` (fork de referencia; en esta
 > máquina `F:\ccip\nuevProj\ccxp`). DESTINO: `C:\Users\dante\work\ccip-website` (aquí
 > `F:\ccip\nuevProj\ccip-website`). Ventana: 2 → 22 dic 2026 (14 días hábiles; 8 feriado).
-> Estado: D1–D3 mergeados en `dev` (`d335180`); D4 ejecutado el 2026-12-10 en `port/dia-04`
-> (PR pendiente). Este archivo es la guía de ejecución y se corrige cuando la realidad lo
-> contradice.
+> Estado: D1–D3 mergeados en `dev` (`d335180`); D4 ejecutado el 2026-12-10 en `port/dia-04`,
+> PR #7 abierto hacia `dev` (`MERGEABLE`, sin CI). Este archivo es la guía de ejecución y se
+> corrige cuando la realidad lo contradice.
 
 ---
 
@@ -169,7 +169,7 @@ Reglas:
 | `main` = `dd28ab9`         | DESTINO | 24 ene, npm, sin tooling                  | **No se usa**.           |
 | `dev` = `d335180`          | DESTINO | D1–D3 mergeados (PR #4, #5, #6)           | Base de `port/dia-04`.   |
 | `port/dia-03` = `8425184`  | DESTINO | CCIP-006…CCIP-010; árbol idéntico a `dev` | Base de `port/dia-04`.   |
-| `port/dia-04` = `e8f00e3`  | DESTINO | CCIP-011…CCIP-013; PR pendiente           | Cierre del D4.           |
+| `port/dia-04` = `e8f00e3`  | DESTINO | CCIP-011…CCIP-013; PR #7 abierto          | Cierre del D4.           |
 | `main`                     | ORIGEN  | Fork con runbook y `AGENTS.md`            | Fuente de copias.        |
 
 **Dato clave:** el árbol del primer commit del fork (`8f3b0ee`, tree `0dd4002…`) es idéntico al de
@@ -557,8 +557,8 @@ que el arranque falle si falta configuración.
 
 **Objetivo:** preparar `pino`, `pino-http` y Vitest. La validación de entorno ya se cerró en D3.
 
-**Estado:** ejecutado el **2026-12-10** en `port/dia-04` (commits `CCIP-011`…`CCIP-013`); PR
-pendiente de revisión.
+**Estado:** ejecutado el **2026-12-10** en `port/dia-04` (commits `CCIP-011`…`CCIP-013`); PR #7
+abierto hacia `dev` (https://github.com/CCIP-CONPROCCO/ccip-website/pull/7).
 
 #### Paso 4.1 — dependencias de logging (CCIP-011, ✅ 1 archivo / 3 líneas)
 
@@ -1456,7 +1456,7 @@ Esperado: un array JSON de provincias, igual que en `dev`.
 
 ### Día 04 — 2026-12-10
 
-- PR: pendiente (rama `port/dia-04` subida; crear en GitHub).
+- PR: #7 — https://github.com/CCIP-CONPROCCO/ccip-website/pull/7 (base `dev`, estado OPEN, `MERGEABLE`)
 - Rama: `port/dia-04` → `dev`
 - Subpasos ejecutados: 4.1, 4.2 y 4.3 completos.
 - Commits:
@@ -1467,9 +1467,10 @@ Esperado: un array JSON de provincias, igual que en `dev`.
 - Excepciones acumuladas: 2 / 5
 - Checks: typecheck ✅ · lint ☐ (no aplica) · test ☐ (sin tests hasta D5) · build ✅ · format ☐ (no aplica)
 - Smoke: no aplica (sin cambios de rutas)
-- Estado: Abierto (PR pendiente)
-- Novedades / bloqueos: `gh` no pudo crear el PR (la cuenta autenticada no tiene acceso al repo);
-  rama subida y enlace de creación disponible. Instalación con pnpm 12.15.0 vía Corepack.
+- Estado: Abierto (PR #7 en revisión)
+- Novedades / bloqueos: PR #7 creado con PAT de `aalfaroCcip` (la sesión de `gh` estaba con
+  `adab-code`, sin acceso a la org; se resolvió con `GH_TOKEN` temporal). Instalación con pnpm
+  12.15.0 vía Corepack. Sin CI en el repo: los checks son locales.
 
 ---
 
